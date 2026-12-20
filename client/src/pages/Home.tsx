@@ -1,0 +1,205 @@
+import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import Screen from '@/components/Screen';
+import {
+  IconElbow,
+  IconFlange,
+  IconPipe,
+  IconReducer,
+  IconTee,
+} from '@/components/Icons';
+import { db, fmt } from '@/data';
+
+interface MatchGroup {
+  key: string;
+  title: string;
+  items: { label: string; sub: string; value: string; to: string }[];
+}
+
+export default function Home() {
+  const nav = useNavigate();
+  const [kw, setKw] = useState('');
+
+  const entries = useMemo(() => {
+    const flangeCount = Object.values(db.flange).reduce((s, arr) => s + arr.length, 0);
+    const teeCount = db.fittings.filter((f) => f.teeC != null || f.dn != null).length;
+    return [
+      {
+        key: 'flange',
+        name: '法兰',
+        standard: 'HG/T 20592\n板式平焊法兰 PL',
+        count: flangeCount,
+        icon: <IconFlange />,
+        to: '/flange',
+      },
+      { key: 'pipe', name: '钢管', standard: 'GB/T 8163\n输送流体用无缝钢管', count: db.pipe.length, icon: <IconPipe />, to: '/pipe' },
+      { key: 'elbow', name: '弯头', standard: 'GB/T 12459\n90°/45° 弯头', count: db.fittings.length, icon: <IconElbow />, to: '/elbow' },
+      { key: 'tee', name: '三通', standard: 'GB/T 12459\n等径三通', count: teeCount, icon: <IconTee />, to: '/tee' },
+      { key: 'reducer', name: '异径管', standard: 'GB/T 12459\n同心异径管', count: db.reducers.length, icon: <IconReducer />, to: '/reducer' },
+    ];
+  }, []);
+
+  const results = useMemo<MatchGroup[]>(() => {
+    const q = kw.trim();
+    if (!q || !/^\d+(\.\d+)?$/.test(q)) return [];
+    const n = parseFloat(q);
+
+    const groups: MatchGroup[] = [];
+
+    // 法兰：匹配 dn
+    const flangeHits: MatchGroup['items'] = [];
+    for (const pn of Object.keys(db.flange)) {
+      const it = db.flange[pn].find((f) => f.dn === n);
+      if (it) {
+        flangeHits.push({
+          label: `${pn} · DN ${it.dn}`,
+          sub: `D ${fmt(it.D)} · C ${fmt(it.C)}`,
+          value: '法兰',
+          to: `/flange?pn=${encodeURIComponent(pn)}&dn=${it.dn}`,
+        });
+      }
+    }
+    if (flangeHits.length) groups.push({ key: 'flange', title: '法兰 (HG/T 20592)', items: flangeHits });
+
+    // 钢管：dn / odA / odB 匹配
+    const pipeHits = db.pipe.filter(
+      (p) => p.dn === n || p.odA === n || p.odB === n,
+    );
+    if (pipeHits.length) {
+      groups.push({
+        key: 'pipe',
+        title: '钢管 (GB/T 8163)',
+        items: pipeHits.map((p) => ({
+          label: `DN ${p.dn}`,
+          sub: `A 系列外径 ${fmt(p.odA)} · B 系列 ${fmt(p.odB)}`,
+          value: p.odA === n || p.odB === n ? fmt(n) : fmt(p.dn),
+          to: `/pipe?dn=${p.dn}`,
+        })),
+      });
+    }
+
+    // 管件（弯头/三通）：dn / odA / odB 匹配
+    const fitHits = db.fittings.filter(
+      (f) => f.dn === n || f.odA === n || f.odB === n,
+    );
+    if (fitHits.length) {
+      groups.push({
+        key: 'fitting',
+        title: '弯头 / 三通 (GB/T 12459)',
+        items: fitHits.map((f) => ({
+          label: `DN ${f.dn}`,
+          sub: `90LR ${f.a90LR ?? '—'} · 45LR ${f.b45LR ?? '—'} · 三通 C ${f.teeC ?? '—'}`,
+          value: `DN ${f.dn}`,
+          to: `/elbow?dn=${f.dn}`,
+        })),
+      });
+    }
+
+    // 异径管：big / small 匹配
+    const redHits = db.reducers.filter((r) => r.big === n || r.small === n);
+    if (redHits.length) {
+      groups.push({
+        key: 'reducer',
+        title: '异径管 (同心)',
+        items: redHits.map((r) => ({
+          label: `${r.big} × ${r.small}`,
+          sub: `长度 L ${fmt(r.L)}`,
+          value: '异径',
+          to: `/reducer?dn=${r.big}`,
+        })),
+      });
+    }
+
+    return groups;
+  }, [kw]);
+
+  return (
+    <Screen>
+      <div className="home-search">
+        <div className="home-search-inner">
+          <span className="home-search-icon">⌕</span>
+          <input
+            className="home-search-input"
+            type="text"
+            inputMode="numeric"
+            placeholder="输入 DN 或外径，如 100、108"
+            value={kw}
+            onChange={(e) => setKw(e.target.value)}
+          />
+          {kw ? (
+            <button
+              className="back-btn"
+              onClick={() => setKw('')}
+              aria-label="清空"
+              style={{ width: 28, height: 28, fontSize: 18 }}
+            >
+              ×
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="home-brand">
+        <h1>管道速查</h1>
+        <p>化工 / 管道设计 · 离线速查 · 标准数据</p>
+      </div>
+
+      {results.length > 0 ? (
+        <div className="search-result">
+          {results.map((g) => (
+            <div className="result-group" key={g.key}>
+              <h3 className="result-group-title">{g.title}</h3>
+              {g.items.map((it) => (
+                <div
+                  className="result-item"
+                  key={it.label + it.sub}
+                  onClick={() => nav(it.to)}
+                >
+                  <span className="result-item-name">
+                    {it.label}
+                    <small>{it.sub}</small>
+                  </span>
+                  <span className="result-item-value">{it.value}</span>
+                </div>
+              ))}
+            </div>
+          ))}
+          <p className="hint">数据来源：HG/T 20592 / GB/T 8163 / GB/T 12459</p>
+        </div>
+      ) : (
+        <> </>
+      )}
+
+      {!kw.trim() ? (
+        <div className="entry-grid">
+          {entries.map((e, i) => (
+            <div
+              className="entry-card"
+              key={e.key}
+              onClick={() => nav(e.to)}
+              style={i === entries.length - 1 ? { gridColumn: '1 / -1' } : undefined}
+            >
+              <div
+                className="entry-icon"
+                style={{ color: 'var(--primary)' }}
+              >
+                {e.icon}
+              </div>
+              <div className="entry-name">{e.name}</div>
+              <div className="entry-standard" style={{ whiteSpace: 'pre-line' }}>
+                {e.standard}
+              </div>
+              <div className="entry-count">
+                <b>{e.count}</b> 条记录
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : null}
+
+      {kw.trim() && results.length === 0 ? (
+        <div className="empty-tip">未找到「{kw.trim()}」，请检查 DN 或外径</div>
+      ) : null}
+    </Screen>
+  );
+}

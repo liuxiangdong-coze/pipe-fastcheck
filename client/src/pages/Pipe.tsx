@@ -1,0 +1,136 @@
+import { useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import Screen from '@/components/Screen';
+import PageHeader from '@/components/PageHeader';
+import CapsuleTabs from '@/components/CapsuleTabs';
+import DetailCard from '@/components/DetailCard';
+import { db, fmt } from '@/data';
+
+export default function Pipe() {
+  const nav = useNavigate();
+  const [params] = useSearchParams();
+  const initialDn = params.get('dn') ? Number(params.get('dn')) : null;
+
+  const [series, setSeries] = useState<'A' | 'B'>('A');
+  const [activeDn, setActiveDn] = useState<number | null>(
+    initialDn != null && !Number.isNaN(initialDn) ? initialDn : null,
+  );
+  const [wall, setWall] = useState('');
+
+  const list = useMemo(() => db.pipe, []);
+  const current = useMemo(
+    () => list.find((p) => p.dn === activeDn) ?? null,
+    [list, activeDn],
+  );
+  const od = current ? (series === 'A' ? current.odA : current.odB) : 0;
+  const s = parseFloat(wall);
+  const sValid = current != null && Number.isFinite(s) && s > 0 && s * 2 < od;
+
+  const innerD = sValid ? od - 2 * s : null;
+  const weight = sValid ? 0.02466 * s * (od - s) : null;
+
+  return (
+    <Screen>
+      <PageHeader
+        title="钢管"
+        subtitle="GB/T 8163 输送流体用无缝钢管"
+        onBack={() => nav('/')}
+      />
+      <CapsuleTabs
+        options={[
+          { value: 'A', label: 'A 系列' },
+          { value: 'B', label: 'B 系列' },
+        ]}
+        value={series}
+        onChange={(v) => setSeries(v as 'A' | 'B')}
+      />
+      <div className="card" style={{ marginTop: 4 }}>
+        <div className="section-head">
+          <h2 className="section-title" style={{ fontSize: 14 }}>
+            {series} 系列外径
+          </h2>
+          <span className="section-count">{list.length} 档 DN</span>
+        </div>
+        {list.map((p) => {
+          const o = series === 'A' ? p.odA : p.odB;
+          const active = activeDn === p.dn;
+          return (
+            <div
+              className="row"
+              key={p.dn}
+              style={active ? { background: 'var(--primary-bg)' } : undefined}
+              onClick={() => {
+                setActiveDn((prev) => (prev === p.dn ? null : p.dn));
+                setWall('');
+              }}
+            >
+              <div>
+                <div className="row-label">DN {p.dn}</div>
+                {active ? (
+                  <div className="row-sub" style={{ color: 'var(--primary)' }}>
+                    已展开计算器，输入壁厚即可
+                  </div>
+                ) : (
+                  <div className="row-sub">
+                    A {fmt(p.odA)} / B {fmt(p.odB)}
+                  </div>
+                )}
+              </div>
+              <div className="row-value">{fmt(o)}</div>
+            </div>
+          );
+        })}
+      </div>
+
+      {current ? (
+        <DetailCard
+          header={
+            <>
+              <h2 className="section-title">壁厚计算器 · DN {current.dn}</h2>
+              <span className="section-count">外径 {fmt(od)} (mm)</span>
+            </>
+          }
+          items={[
+            { label: '外径 D (固定)', value: fmt(od) },
+            {
+              label: '壁厚 S',
+              value: (
+                <div className="calc-form" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <div className="calc-input-wrap" style={{ flex: 1, minWidth: 0 }}>
+                    <input
+                      className="calc-input"
+                      type="number"
+                      inputMode="decimal"
+                      placeholder="输入壁厚"
+                      value={wall}
+                      onChange={(e) => setWall(e.target.value)}
+                    />
+                    <span className="calc-unit">mm</span>
+                  </div>
+                </div>
+              ),
+            },
+            { label: '内径', value: innerD == null ? '—' : fmt(innerD) },
+            { label: '理论重量 kg/m', value: weight == null ? '—' : weight.toFixed(2) },
+            { label: '6 米定尺重量', value: weight == null ? '—' : (weight * 6).toFixed(1) },
+          ]}
+          mark={
+            <div className="mark">
+              <span>公式 W = 0.02466 × S × (D − S)</span>
+              <span style={{ whiteSpace: 'nowrap' }}>kg/m</span>
+            </div>
+          }
+        />
+      ) : (
+        <div className="empty-tip" style={{ marginTop: 12 }}>
+          点击上方 DN 进入壁厚计算器
+        </div>
+      )}
+
+      <p className="note">
+        理论重量按 GB/T 8163 常用公式计算：W = 0.02466 × S × (D − S) kg/m。6
+        米定尺重量 = 理论重量 × 6。壁厚必须小于外径的一半。
+      </p>
+    </Screen>
+  );
+}

@@ -1,0 +1,85 @@
+import { useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import Screen from '@/components/Screen';
+import PageHeader from '@/components/PageHeader';
+import DetailCard from '@/components/DetailCard';
+import { db, fmt } from '@/data';
+
+export default function Tee() {
+  const nav = useNavigate();
+  const [params] = useSearchParams();
+  const initialDn = params.get('dn') ? Number(params.get('dn')) : null;
+
+  const [selectedDn, setSelectedDn] = useState<number | null>(initialDn);
+
+  const list = useMemo(() => db.fittings, []);
+  const current = useMemo(
+    () => list.find((f) => f.dn === selectedDn) ?? null,
+    [list, selectedDn],
+  );
+
+  return (
+    <Screen>
+      <PageHeader
+        title="三通"
+        subtitle="GB/T 12459 等径三通"
+        onBack={() => nav('/')}
+      />
+      <div className="card" style={{ marginTop: 4 }}>
+        <div className="section-head">
+          <h2 className="section-title" style={{ fontSize: 14 }}>
+            等径三通 · 中心至端面 C
+          </h2>
+          <span className="section-count">{list.length} 档 DN</span>
+        </div>
+        {list.map((f) => (
+          <div
+            className="row"
+            key={f.dn}
+            style={selectedDn === f.dn ? { background: 'var(--primary-bg)' } : undefined}
+            onClick={() => setSelectedDn((prev) => (prev === f.dn ? null : f.dn))}
+          >
+            <div>
+              <div className="row-label">DN {f.dn}</div>
+              <div className="row-sub">
+                外径 A {fmt(f.odA)} / B {fmt(f.odB)}
+              </div>
+            </div>
+            <div className="row-value">{f.teeC == null ? '—' : fmt(f.teeC)}</div>
+          </div>
+        ))}
+      </div>
+
+      {current ? (
+        <DetailCard
+          header={
+            <>
+              <h2 className="section-title">DN {current.dn} 尺寸</h2>
+              <span className="section-count">等径三通</span>
+            </>
+          }
+          items={[
+            { label: '公称直径 DN', value: fmt(current.dn) },
+            { label: '外径 A 系列', value: fmt(current.odA) },
+            { label: '外径 B 系列', value: fmt(current.odB) },
+            {
+              label: '中心至端面 C',
+              value: current.teeC == null ? '—' : `${fmt(current.teeC)} mm`,
+            },
+          ]}
+          mark={
+            <div className="mark">
+              <span>单位</span>
+              <span>mm</span>
+            </div>
+          }
+        />
+      ) : (
+        <div className="empty-tip" style={{ marginTop: 12 }}>
+          点击上方 DN 查看中心至端面尺寸
+        </div>
+      )}
+      <p className="note">表中 C 值适用于等径三通（主管与支管公称直径相同）。</p>
+    </Screen>
+  );
+}
