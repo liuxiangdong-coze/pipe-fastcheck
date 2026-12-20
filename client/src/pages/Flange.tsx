@@ -83,6 +83,10 @@ export default function Flange() {
           mark={
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <div className="mark">
+                <span>单位</span>
+                <span>mm</span>
+              </div>
+              <div className="mark">
                 <span>A 系列</span>
                 <span>{flangeMark(current, pn, 'A')}</span>
               </div>

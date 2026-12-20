@@ -105,7 +105,7 @@ export default function Reducer() {
                 </div>
                 <div className="row-sub">大端 × 小端</div>
               </div>
-              <div className="row-value">{fmt(r.L)}</div>
+              <div className="row-value">{fmt(r.L)} mm</div>
             </div>
           );
         })}

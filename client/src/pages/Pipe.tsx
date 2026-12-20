@@ -72,11 +72,11 @@ export default function Pipe() {
                   </div>
                 ) : (
                   <div className="row-sub">
-                    A {fmt(p.odA)} / B {fmt(p.odB)}
+                    A {fmt(p.odA)} / B {fmt(p.odB)} (mm)
                   </div>
                 )}
               </div>
-              <div className="row-value">{fmt(o)}</div>
+              <div className="row-value">{fmt(o)} mm</div>
             </div>
           );
         })}

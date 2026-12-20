@@ -74,11 +74,10 @@ export function flangeMark(item: FlangeItem, pn: string, series: 'A' | 'B' = 'A'
   return `PL ${item.dn}${series === 'B' ? '(B)' : ''}-${pnShort} RF`;
 }
 
-/** 数值格式化：整数不带小数，否则保留 1 位 */
+/** 数值格式化：原样输出，不做四舍五入或改写；null/NaN 显示「—」 */
 export function fmt(n: number | null | undefined): string {
   if (n == null || Number.isNaN(n)) return '—';
-  if (Number.isInteger(n)) return String(n);
-  return String(Math.round(n * 10) / 10);
+  return String(n);
 }
 
 /** 钢管理论重量 W = 0.02466 × S × (D − S) kg/m */

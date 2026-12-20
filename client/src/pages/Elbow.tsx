@@ -63,7 +63,7 @@ export default function Elbow() {
                   外径 A {fmt(f.odA)} / B {fmt(f.odB)}
                 </div>
               </div>
-              <div className="row-value">{d == null ? '—' : fmt(d)}</div>
+              <div className="row-value">{d == null ? '—' : `${fmt(d)} mm`}</div>
             </div>
           );
         })}

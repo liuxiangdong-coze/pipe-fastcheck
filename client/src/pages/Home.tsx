@@ -10,6 +10,48 @@ import {
 } from '@/components/Icons';
 import { db, fmt } from '@/data';
 
+/** 首页底部「关于数据」折叠区：原样展示 meta.standards / meta.notes */
+function AboutSection() {
+  const [open, setOpen] = useState(false);
+  const { standards, notes, unit } = db.meta;
+
+  return (
+    <div className="about">
+      <button
+        type="button"
+        className="about-toggle"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+      >
+        <span>关于数据</span>
+        <small>
+          标准依据 · 使用注意事项{unit ? ` · 单位 ${unit}` : ''}
+        </small>
+        <i className={`about-arrow${open ? ' open' : ''}`}>›</i>
+      </button>
+      {open ? (
+        <div className="about-body">
+          <h4>标准依据</h4>
+          <ul className="about-list">
+            {Object.entries(standards).map(([k, v]) => (
+              <li key={k}>
+                <span className="about-mod">{k}</span>
+                <span>{v}</span>
+              </li>
+            ))}
+          </ul>
+          <h4>使用注意事项</h4>
+          <ol className="about-list">
+            {notes.map((n, i) => (
+              <li key={i}>{n}</li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 interface MatchGroup {
   key: string;
   title: string;
@@ -53,7 +95,7 @@ export default function Home() {
       if (it) {
         flangeHits.push({
           label: `${pn} · DN ${it.dn}`,
-          sub: `D ${fmt(it.D)} · C ${fmt(it.C)}`,
+          sub: `D ${fmt(it.D)} · C ${fmt(it.C)} (mm)`,
           value: '法兰',
           to: `/flange?pn=${encodeURIComponent(pn)}&dn=${it.dn}`,
         });
@@ -71,7 +113,7 @@ export default function Home() {
         title: '钢管 (GB/T 8163)',
         items: pipeHits.map((p) => ({
           label: `DN ${p.dn}`,
-          sub: `A 系列外径 ${fmt(p.odA)} · B 系列 ${fmt(p.odB)}`,
+          sub: `A 系列外径 ${fmt(p.odA)} · B 系列 ${fmt(p.odB)} (mm)`,
           value: p.odA === n || p.odB === n ? fmt(n) : fmt(p.dn),
           to: `/pipe?dn=${p.dn}`,
         })),
@@ -103,7 +145,7 @@ export default function Home() {
         title: '异径管 (同心)',
         items: redHits.map((r) => ({
           label: `${r.big} × ${r.small}`,
-          sub: `长度 L ${fmt(r.L)}`,
+          sub: `长度 L ${fmt(r.L)} mm`,
           value: '异径',
           to: `/reducer?dn=${r.big}`,
         })),
@@ -200,6 +242,8 @@ export default function Home() {
       {kw.trim() && results.length === 0 ? (
         <div className="empty-tip">未找到「{kw.trim()}」，请检查 DN 或外径</div>
       ) : null}
+
+      {!kw.trim() ? <AboutSection /> : null}
     </Screen>
   );
 }

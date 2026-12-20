@@ -526,3 +526,94 @@ body {
   align-items: center;
   justify-content: space-between;
 }
+
+/* 首页「关于数据」折叠区 */
+.about {
+  margin-top: 22px;
+  background: var(--card);
+  border: 1px solid var(--divider);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.about-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  padding: 14px 16px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.about-toggle > span {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.about-toggle > small {
+  flex: 1;
+  font-size: 13px;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.about-arrow {
+  font-style: normal;
+  font-size: 20px;
+  color: var(--text-secondary);
+  transition: transform 0.2s ease;
+  line-height: 1;
+}
+
+.about-arrow.open {
+  transform: rotate(90deg);
+}
+
+.about-body {
+  padding: 4px 16px 16px;
+  border-top: 1px solid var(--divider);
+}
+
+.about-body h4 {
+  margin: 12px 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.about-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about-list li {
+  display: flex;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  padding: 4px 0;
+}
+
+.about-list ol.about-list li {
+  list-style: decimal;
+  display: list-item;
+  padding-left: 2px;
+  margin-left: 18px;
+}
+
+.about-mod {
+  flex-shrink: 0;
+  min-width: 64px;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary);
+}
