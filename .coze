@@ -1,0 +1,15 @@
+[project]
+entrypoint = "client/index.html"
+requires = ["nodejs-24"]
+project_type = "web"
+
+[dev]
+build = ["bash", ".cozeproj/scripts/dev_build.sh"]
+run = ["bash", ".cozeproj/scripts/dev_run.sh"]
+validate = ["bash", ".cozeproj/scripts/validate.sh"]
+deps = ["git"]
+
+[deploy]
+build = ["bash", ".cozeproj/scripts/build.sh"]
+run = ["bash", ".cozeproj/scripts/start.sh"]
+deps = ["git"]
