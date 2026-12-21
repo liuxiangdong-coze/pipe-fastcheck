@@ -2,6 +2,7 @@
 entrypoint = "client/index.html"
 requires = ["nodejs-24"]
 project_type = "web"
+project_id = "7721321916618833920"
 
 [dev]
 build = ["bash", ".cozeproj/scripts/dev_build.sh"]
