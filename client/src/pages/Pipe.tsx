@@ -5,6 +5,7 @@ import PageHeader from '@/components/PageHeader';
 import CapsuleTabs from '@/components/CapsuleTabs';
 import DetailCard from '@/components/DetailCard';
 import { db, fmt } from '@/data';
+import { scrollToDetailCard } from '@/utils/scroll';
 
 export default function Pipe() {
   const nav = useNavigate();
@@ -60,8 +61,10 @@ export default function Pipe() {
               key={p.dn}
               style={active ? { background: 'var(--primary-bg)' } : undefined}
               onClick={() => {
+                const opening = activeDn !== p.dn;
                 setActiveDn((prev) => (prev === p.dn ? null : p.dn));
                 setWall('');
+                if (opening) scrollToDetailCard();
               }}
             >
               <div>
@@ -84,6 +87,7 @@ export default function Pipe() {
 
       {current ? (
         <DetailCard
+          id="detail-anchor"
           header={
             <>
               <h2 className="section-title">壁厚计算器 · DN {current.dn}</h2>

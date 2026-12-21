@@ -4,6 +4,7 @@ import Screen from '@/components/Screen';
 import PageHeader from '@/components/PageHeader';
 import DetailCard from '@/components/DetailCard';
 import { db, fmt } from '@/data';
+import { scrollToDetailCard } from '@/utils/scroll';
 
 export default function Tee() {
   const nav = useNavigate();
@@ -37,7 +38,11 @@ export default function Tee() {
             className="row"
             key={f.dn}
             style={selectedDn === f.dn ? { background: 'var(--primary-bg)' } : undefined}
-            onClick={() => setSelectedDn((prev) => (prev === f.dn ? null : f.dn))}
+            onClick={() => {
+              const opening = selectedDn !== f.dn;
+              setSelectedDn((prev) => (prev === f.dn ? null : f.dn));
+              if (opening) scrollToDetailCard();
+            }}
           >
             <div>
               <div className="row-label">DN {f.dn}</div>
@@ -52,6 +57,7 @@ export default function Tee() {
 
       {current ? (
         <DetailCard
+          id="detail-anchor"
           header={
             <>
               <h2 className="section-title">DN {current.dn} 尺寸</h2>

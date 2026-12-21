@@ -10,12 +10,13 @@ interface Props {
   mark?: ReactNode;
   header?: ReactNode;
   className?: string;
+  id?: string;
 }
 
 /** 两列「标签 + 数值」卡片布局 */
-export default function DetailCard({ items, mark, header, className = '' }: Props) {
+export default function DetailCard({ items, mark, header, className = '', id }: Props) {
   return (
-    <div className={`card ${className}`}>
+    <div className={`card ${className}`} id={id}>
       {header ? <div className="section-head">{header}</div> : null}
       <div className="lv-grid">
         {items.map((it) => (

@@ -5,6 +5,7 @@ import PageHeader from '@/components/PageHeader';
 import CapsuleTabs from '@/components/CapsuleTabs';
 import DetailCard from '@/components/DetailCard';
 import { fmt } from '@/data';
+import { scrollToDetailCard } from '@/utils/scroll';
 import { filterRecords, recordDn, type SpecCategory } from '@/specs/types';
 
 interface Props {
@@ -48,7 +49,9 @@ export default function SpecView({ category, onBack }: Props) {
   };
 
   const handleSelect = (dn: string) => {
+    const opening = openDn !== dn;
     setOpenDn((prev) => (prev === dn ? null : dn));
+    if (opening) scrollToDetailCard();
   };
 
   const firstColumnValue = (recIndex: number): string => {
@@ -156,6 +159,7 @@ export default function SpecView({ category, onBack }: Props) {
 
       {current ? (
         <DetailCard
+          id="detail-anchor"
           header={
             <>
               <h2 className="section-title">DN {current.dn}</h2>

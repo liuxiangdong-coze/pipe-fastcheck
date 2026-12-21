@@ -4,6 +4,7 @@ import Screen from '@/components/Screen';
 import PageHeader from '@/components/PageHeader';
 import DetailCard from '@/components/DetailCard';
 import { db, fmt } from '@/data';
+import { scrollToDetailCard } from '@/utils/scroll';
 
 export default function Reducer() {
   const nav = useNavigate();
@@ -97,7 +98,10 @@ export default function Reducer() {
               className="row"
               key={key}
               style={isSel ? { background: 'var(--primary-bg)' } : undefined}
-              onClick={() => setSelected(isSel ? null : r)}
+              onClick={() => {
+                if (!isSel) scrollToDetailCard();
+                setSelected(isSel ? null : r);
+              }}
             >
               <div>
                 <div className="row-label">
@@ -116,6 +120,7 @@ export default function Reducer() {
 
       {selected ? (
         <DetailCard
+          id="detail-anchor"
           header={
             <>
               <h2 className="section-title">
