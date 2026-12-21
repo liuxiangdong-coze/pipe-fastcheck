@@ -47,6 +47,13 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         navigateFallback: '/index.html',
       },
+      // 平台 dev 预览走 Vite 开发服务器，也启用 PWA（生成 manifest / sw.js），
+      // 保证 dev.coze.site 预览地址同样可以"添加到主屏幕"
+      devOptions: {
+        enabled: true,
+        type: 'module',
+        navigateFallback: 'index.html',
+      },
     }),
   ],
   resolve: {

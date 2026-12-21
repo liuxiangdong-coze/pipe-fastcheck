@@ -91,4 +91,8 @@ logs/
 .preview
 
 # CodeGraph index
+.codegraphdev-dist
+
+# PWA dev build output
+dev-dist
 .codegraph
