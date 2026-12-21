@@ -2,6 +2,7 @@
 entrypoint = "client/index.html"
 requires = ["nodejs-24"]
 project_type = "web"
+template = "vite"
 project_id = "7721321916618833920"
 
 [dev]
