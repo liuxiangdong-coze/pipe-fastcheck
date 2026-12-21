@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Screen from '@/components/Screen';
+import StatsBar from '@/components/StatsBar';
 import {
   IconElbow,
   IconFlange,
@@ -185,6 +186,8 @@ export default function Home() {
         <h1>管道速查</h1>
         <p>化工 / 管道设计 · 离线速查 · 标准数据</p>
       </div>
+
+      <StatsBar />
 
       {results.length > 0 ? (
         <div className="search-result">

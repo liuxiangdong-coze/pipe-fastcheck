@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import Screen from '@/components/Screen';
 import PageHeader from '@/components/PageHeader';
 import DetailCard from '@/components/DetailCard';
-import { db, fmt } from '@/data';
+import { db, fmt, teeWeight } from '@/data';
 import { scrollToDetailCard } from '@/utils/scroll';
 
 export default function Tee() {
@@ -12,12 +12,21 @@ export default function Tee() {
   const initialDn = params.get('dn') ? Number(params.get('dn')) : null;
 
   const [selectedDn, setSelectedDn] = useState<number | null>(initialDn);
+  const [wall, setWall] = useState('');
 
   const list = useMemo(() => db.fittings, []);
   const current = useMemo(
     () => list.find((f) => f.dn === selectedDn) ?? null,
     [list, selectedDn],
   );
+
+  const d = current?.odA ?? 0;
+  const s = parseFloat(wall);
+  const sValid = current != null && Number.isFinite(s) && s > 0 && s * 2 < d;
+  const weight = useMemo(() => {
+    if (!current || current.teeC == null || !sValid) return null;
+    return teeWeight(d, s, current.teeC);
+  }, [current, sValid, d, s]);
 
   return (
     <Screen>
@@ -72,6 +81,25 @@ export default function Tee() {
               label: '中心至端面 C',
               value: current.teeC == null ? '—' : `${fmt(current.teeC)} mm`,
             },
+            {
+              label: '壁厚 S',
+              value: (
+                <div className="calc-form" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <div className="calc-input-wrap" style={{ flex: 1, minWidth: 0 }}>
+                    <input
+                      className="calc-input"
+                      type="number"
+                      inputMode="decimal"
+                      placeholder="输入壁厚"
+                      value={wall}
+                      onChange={(e) => setWall(e.target.value)}
+                    />
+                    <span className="calc-unit">mm</span>
+                  </div>
+                </div>
+              ),
+            },
+            { label: '理论重量', value: weight == null ? '—' : `${weight.toFixed(2)} kg` },
           ]}
           mark={
             <div className="mark">
@@ -85,7 +113,10 @@ export default function Tee() {
           点击上方 DN 查看中心至端面尺寸
         </div>
       )}
-      <p className="note">表中 C 值适用于等径三通（主管与支管公称直径相同）。</p>
+      <p className="note">
+        表中 C 值适用于等径三通（主管与支管公称直径相同）。理论重量按主管 2C
+        + 支管 C 折算为直管展开（近似值，供选材参考）。
+      </p>
     </Screen>
   );
 }

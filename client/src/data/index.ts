@@ -85,3 +85,26 @@ export function fmt(n: number | string | null | undefined): string {
 export function pipeWeight(d: number, s: number): number {
   return 0.02466 * s * (d - s);
 }
+
+/** 弯头理论重量：按中心线展开弧长折算成直管重量，kg。R 为弯曲半径(mm)，angleDeg 为弯头角度 */
+export function elbowWeight(d: number, s: number, r: number, angleDeg: number): number {
+  const arcLenMm = (Math.PI * r * angleDeg) / 180;
+  return pipeWeight(d, s) * (arcLenMm / 1000);
+}
+
+/** 等径三通理论重量（近似）：主管两端总长 2C + 支管长 C，展开为 3C 直管，kg */
+export function teeWeight(d: number, s: number, c: number): number {
+  return pipeWeight(d, s) * ((3 * c) / 1000);
+}
+
+/** 异径管（锥台）理论重量（近似）：按锥台平均周长展开，kg。d1/d2 为大小端外径 */
+export function reducerWeight(d1: number, d2: number, s: number, len: number): number {
+  const avgPerimeter = Math.PI * ((d1 + d2) / 2);
+  return avgPerimeter * len * s * 7.85e-6;
+}
+
+/** 按公称直径查 A 系列外径（异径管重量计算用），查不到返回 null */
+export function odByDn(dn: number): number | null {
+  const hit = db.pipe.find((p) => p.dn === dn);
+  return hit ? hit.odA : null;
+}

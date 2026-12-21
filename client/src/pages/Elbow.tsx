@@ -4,7 +4,7 @@ import Screen from '@/components/Screen';
 import PageHeader from '@/components/PageHeader';
 import CapsuleTabs from '@/components/CapsuleTabs';
 import DetailCard from '@/components/DetailCard';
-import { db, fmt } from '@/data';
+import { db, fmt, elbowWeight } from '@/data';
 import { scrollToDetailCard } from '@/utils/scroll';
 
 type ElbowType = '90LR' | '90SR' | '45LR';
@@ -22,6 +22,7 @@ export default function Elbow() {
 
   const [type, setType] = useState<ElbowType>('90LR');
   const [selectedDn, setSelectedDn] = useState<number | null>(initialDn);
+  const [wall, setWall] = useState('');
 
   const list = useMemo(() => db.fittings, []);
   const current = useMemo(
@@ -29,6 +30,19 @@ export default function Elbow() {
     [list, selectedDn],
   );
   const dim = current ? current[type === '90LR' ? 'a90LR' : type === '90SR' ? 'a90SR' : 'b45LR'] : null;
+
+  const d = current?.odA ?? 0;
+  const s = parseFloat(wall);
+  const sValid = current != null && Number.isFinite(s) && s > 0 && s * 2 < d;
+  const weight = useMemo(() => {
+    if (!current || !sValid || dim == null) return null;
+    // 90°/45° 弯头：弯曲半径依据中心至端面尺寸；45° 需由 b=R×tan(22.5°) 反推 R
+    if (type === '45LR') {
+      const r = dim / Math.tan((22.5 * Math.PI) / 180);
+      return elbowWeight(d, s, r, 45);
+    }
+    return elbowWeight(d, s, dim, 90);
+  }, [current, sValid, dim, type, d, s]);
 
   return (
     <Screen>
@@ -50,7 +64,7 @@ export default function Elbow() {
           <span className="section-count">{list.length} 档 DN</span>
         </div>
         {list.map((f) => {
-          const d = f[type === '90LR' ? 'a90LR' : type === '90SR' ? 'a90SR' : 'b45LR'];
+          const d2 = f[type === '90LR' ? 'a90LR' : type === '90SR' ? 'a90SR' : 'b45LR'];
           return (
             <div
               className="row"
@@ -68,7 +82,7 @@ export default function Elbow() {
                   外径 A {fmt(f.odA)} / B {fmt(f.odB)}
                 </div>
               </div>
-              <div className="row-value">{d == null ? '—' : `${fmt(d)} mm`}</div>
+              <div className="row-value">{d2 == null ? '—' : `${fmt(d2)} mm`}</div>
             </div>
           );
         })}
@@ -103,6 +117,25 @@ export default function Elbow() {
               label: '中心至端面尺寸',
               value: dim == null ? '—' : `${fmt(dim)} mm`,
             },
+            {
+              label: '壁厚 S',
+              value: (
+                <div className="calc-form" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <div className="calc-input-wrap" style={{ flex: 1, minWidth: 0 }}>
+                    <input
+                      className="calc-input"
+                      type="number"
+                      inputMode="decimal"
+                      placeholder="输入壁厚"
+                      value={wall}
+                      onChange={(e) => setWall(e.target.value)}
+                    />
+                    <span className="calc-unit">mm</span>
+                  </div>
+                </div>
+              ),
+            },
+            { label: '理论重量', value: weight == null ? '—' : `${weight.toFixed(2)} kg` },
           ]}
           mark={
             <div className="mark">
@@ -116,7 +149,9 @@ export default function Elbow() {
           点击上方 DN 查看中心至端面尺寸
         </div>
       )}
-      <p className="note">尺寸依据 GB/T 12459；Ⅰ 系列为通用推荐系列。</p>
+      <p className="note">
+        尺寸依据 GB/T 12459；Ⅰ 系列为通用推荐系列。理论重量按中心线展开弧长折算（近似值，供选材参考）。
+      </p>
     </Screen>
   );
 }

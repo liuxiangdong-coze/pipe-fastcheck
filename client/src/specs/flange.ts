@@ -60,6 +60,23 @@ const columns: ColumnDef[] = [
   { key: 'd', label: '突面直径 d' },
   { key: 'B1A', label: '内径 A 系列 B1A' },
   { key: 'B1B', label: '内径 B 系列 B1B' },
+  {
+    key: 'W',
+    label: '理论重量',
+    unit: 'kg',
+    // 板式平焊法兰近似重量：圆环柱体体积(π/4×(D²−B1²)×C)扣除螺栓孔(n×π/4×L²×C)，×钢密度 7.85e-6 kg/mm³
+    value: (r) => {
+      const D = Number(r.values.D);
+      const B1 = Number(r.values.B1A);
+      const C = Number(r.values.C);
+      const n = Number(r.values.n);
+      const L = Number(r.values.L);
+      if (![D, B1, C, n, L].every(Number.isFinite)) return null;
+      const vol = (Math.PI / 4) * (D * D - B1 * B1) * C - n * (Math.PI / 4) * L * L * C;
+      const w = vol * 7.85e-6;
+      return w > 0 ? Number(w.toFixed(2)) : null;
+    },
+  },
 ];
 
 function buildMark(rec: SpecRecord, filters: Record<string, string>): MarkLine[] {
@@ -87,7 +104,7 @@ const group: SpecGroup = {
   columns,
   records: buildRecords(),
   buildMark,
-  note: '标记规则：PL {dn}-{pn} {密封面}；B 系列钢管须在 DN 后加 (B)，如 PL 100(B)-16 RF；漏写默认按 A 系列供货。当前版本收录 PL 型突面 RF（RF 为最常见密封面），其余型式与密封面将在数据扩展后陆续入库。',
+  note: '标记规则：PL {dn}-{pn} {密封面}；B 系列钢管须在 DN 后加 (B)，如 PL 100(B)-16 RF；漏写默认按 A 系列供货。当前版本收录 PL 型突面 RF（RF 为最常见密封面），其余型式与密封面将在数据扩展后陆续入库。理论重量按 A 系列内径近似计算（圆环柱体积扣除螺栓孔，未计凸台），供选材参考。',
 };
 
 export const flangeCategory: SpecCategory = {

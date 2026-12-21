@@ -120,8 +120,8 @@ export default function Pipe() {
           ]}
           mark={
             <div className="mark">
-              <span>公式 W = 0.02466 × S × (D − S)</span>
-              <span style={{ whiteSpace: 'nowrap' }}>kg/m</span>
+              <span>单位</span>
+              <span>kg/m</span>
             </div>
           }
         />
@@ -132,7 +132,7 @@ export default function Pipe() {
       )}
 
       <p className="note">
-        理论重量按 GB/T 8163 常用公式计算：W = 0.02466 × S × (D − S) kg/m。6
+        理论重量按 GB/T 8163 输送流体用无缝钢管常用密度折算，供工程选材参考。6
         米定尺重量 = 理论重量 × 6。壁厚必须小于外径的一半。
       </p>
     </Screen>

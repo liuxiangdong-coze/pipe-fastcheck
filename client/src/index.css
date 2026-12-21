@@ -490,6 +490,38 @@ body {
   color: var(--text-secondary);
 }
 
+/* 全局访问统计条 */
+.stats-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 2px 14px;
+  padding: 10px 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 8px rgba(30, 58, 95, 0.06);
+}
+
+.stats-item {
+  display: flex;
+  flex-direction: column;
+  min-width: 52px;
+}
+
+.stats-item b {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--primary);
+  font-family: var(--mono);
+  line-height: 1.2;
+}
+
+.stats-item span {
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
 /* 通用工具 class */
 .mono {
   font-family: var(--mono);

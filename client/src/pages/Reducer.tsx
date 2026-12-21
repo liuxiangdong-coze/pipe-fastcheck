@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import Screen from '@/components/Screen';
 import PageHeader from '@/components/PageHeader';
 import DetailCard from '@/components/DetailCard';
-import { db, fmt } from '@/data';
+import { db, fmt, reducerWeight, odByDn } from '@/data';
 import { scrollToDetailCard } from '@/utils/scroll';
 
 export default function Reducer() {
@@ -17,6 +17,7 @@ export default function Reducer() {
     small: number;
     L: number;
   } | null>(null);
+  const [wall, setWall] = useState('');
 
   const list = useMemo(() => {
     const q = filter.trim();
@@ -26,6 +27,16 @@ export default function Reducer() {
   }, [filter]);
 
   const bigs = useMemo(() => [...new Set(db.reducers.map((r) => r.big))], []);
+
+  const s = parseFloat(wall);
+  const bigOd = selected ? odByDn(selected.big) : null;
+  const smallOd = selected ? odByDn(selected.small) : null;
+  const sValid =
+    selected != null && bigOd != null && smallOd != null && Number.isFinite(s) && s > 0;
+  const weight = useMemo(() => {
+    if (!selected || bigOd == null || smallOd == null || !sValid) return null;
+    return reducerWeight(bigOd, smallOd, s, selected.L);
+  }, [selected, bigOd, smallOd, sValid, s]);
 
   return (
     <Screen>
@@ -133,9 +144,36 @@ export default function Reducer() {
             { label: '大端 DN', value: fmt(selected.big) },
             { label: '小端 DN', value: fmt(selected.small) },
             {
+              label: '大端外径 A',
+              value: bigOd == null ? '—' : `${fmt(bigOd)} mm`,
+            },
+            {
+              label: '小端外径 A',
+              value: smallOd == null ? '—' : `${fmt(smallOd)} mm`,
+            },
+            {
               label: '端面至端面 L',
               value: `${fmt(selected.L)} mm`,
             },
+            {
+              label: '壁厚 S',
+              value: (
+                <div className="calc-form" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <div className="calc-input-wrap" style={{ flex: 1, minWidth: 0 }}>
+                    <input
+                      className="calc-input"
+                      type="number"
+                      inputMode="decimal"
+                      placeholder="输入壁厚"
+                      value={wall}
+                      onChange={(e) => setWall(e.target.value)}
+                    />
+                    <span className="calc-unit">mm</span>
+                  </div>
+                </div>
+              ),
+            },
+            { label: '理论重量', value: weight == null ? '—' : `${weight.toFixed(2)} kg` },
           ]}
           mark={
             <div className="mark">
@@ -149,7 +187,9 @@ export default function Reducer() {
           点击上方规格查看长度尺寸
         </div>
       )}
-      <p className="note">同心异径管用于连接不同公称直径的管道，大端承接上游、小端连接下游。</p>
+      <p className="note">
+        同心异径管用于连接不同公称直径的管道，大端承接上游、小端连接下游。理论重量按锥台平均周长展开计算（近似值，供选材参考）。
+      </p>
     </Screen>
   );
 }

@@ -1,12 +1,31 @@
 import { fileURLToPath, URL } from 'node:url'
+import { createRequire } from 'node:module'
+import type { IncomingMessage, ServerResponse } from 'node:http'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+
+// 复用生产静态服务器同一份统计逻辑（全局可见的浏览/下载计数）
+const require = createRequire(import.meta.url)
+const { createStatsHandler } = require('./stats-server.cjs') as {
+  createStatsHandler: () => (req: IncomingMessage, res: ServerResponse) => boolean
+}
+const statsHandler = createStatsHandler()
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
     react(),
+    // 全局统计：浏览器端调 /api/stats（浏览 +1 / 分享下载 +1），由开发服务器响应
+    {
+      name: 'stats-middleware',
+      configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          const handled = statsHandler(req, res)
+          if (!handled) next()
+        })
+      },
+    },
     VitePWA({
       // autoUpdate：新版本 SW 就绪后自动接管页面，保证每次打开都拿到最新构建
       registerType: 'autoUpdate',
