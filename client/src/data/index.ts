@@ -75,8 +75,9 @@ export function flangeMark(item: FlangeItem, pn: string, series: 'A' | 'B' = 'A'
 }
 
 /** 数值格式化：原样输出，不做四舍五入或改写；null/NaN 显示「—」 */
-export function fmt(n: number | null | undefined): string {
-  if (n == null || Number.isNaN(n)) return '—';
+export function fmt(n: number | string | null | undefined): string {
+  if (n == null) return '—';
+  if (typeof n === 'number' && Number.isNaN(n)) return '—';
   return String(n);
 }
 
