@@ -14,3 +14,7 @@ deps = ["git"]
 build = ["bash", ".cozeproj/scripts/build.sh"]
 run = ["bash", ".cozeproj/scripts/start.sh"]
 deps = ["git"]
+
+[deploy.profile]
+kind = "service"
+flavor = "web"
