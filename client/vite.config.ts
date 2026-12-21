@@ -14,6 +14,9 @@ const statsHandler = createStatsHandler()
 
 // https://vite.dev/config/
 export default defineConfig({
+  // 相对路径打包：方便部署到 GitHub Pages / Vercel / Netlify 等任意静态托管，
+  // 无需关心子路径
+  base: './',
   plugins: [
     react(),
     // 全局统计：浏览器端调 /api/stats（浏览 +1 / 分享下载 +1），由开发服务器响应
@@ -37,8 +40,8 @@ export default defineConfig({
         lang: 'zh-CN',
         display: 'standalone',
         orientation: 'portrait',
-        start_url: '/',
-        scope: '/',
+        start_url: './',
+        scope: './',
         theme_color: '#1e3a5f',
         background_color: '#f3f6fa',
         icons: [
