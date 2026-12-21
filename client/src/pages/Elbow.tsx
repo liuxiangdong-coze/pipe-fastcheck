@@ -6,6 +6,8 @@ import CapsuleTabs from '@/components/CapsuleTabs';
 import DetailCard from '@/components/DetailCard';
 import { db, fmt, elbowWeight } from '@/data';
 import { scrollToDetailCard } from '@/utils/scroll';
+import { elbowLisp, cadCmd } from '@/utils/cad';
+import CadExportButtons from '@/components/CadExportButtons';
 
 type ElbowType = '90LR' | '90SR' | '45LR';
 
@@ -14,6 +16,8 @@ const TYPE_OPTIONS: { value: ElbowType; label: string }[] = [
   { value: '90SR', label: '90° 短半径' },
   { value: '45LR', label: '45° 长半径' },
 ];
+
+const angleLabel = (t: ElbowType): string => (t === '45LR' ? '45°' : '90°');
 
 export default function Elbow() {
   const nav = useNavigate();
@@ -43,6 +47,12 @@ export default function Elbow() {
     }
     return elbowWeight(d, s, dim, 90);
   }, [current, sValid, dim, type, d, s]);
+
+  // CAD 导出生效条件：需有壁厚与弯曲半径
+  const cadRadius = useMemo(() => {
+    if (!current || !sValid || dim == null) return null;
+    return type === '45LR' ? dim / Math.tan((22.5 * Math.PI) / 180) : dim;
+  }, [current, sValid, dim, type]);
 
   return (
     <Screen>
@@ -142,6 +152,22 @@ export default function Elbow() {
               <span>单位</span>
               <span>mm</span>
             </div>
+          }
+          footer={
+            sValid && cadRadius != null ? (
+              <CadExportButtons
+                filename={`Elbow_DN${current.dn}_${type}.lsp`}
+                content={elbowLisp({
+                  dn: current.dn,
+                  od: d,
+                  wall: s,
+                  radius: cadRadius,
+                  angleDeg: type === '45LR' ? 45 : 90,
+                  cmd: cadCmd('elbow', current.dn, type),
+                })}
+                label={`已按 ${type} ${angleLabel(type)}、弯曲半径 ${fmt(cadRadius)} mm 生成；CAD 中 APPLOAD 加载后输入命令名生成实体`}
+              />
+            ) : null
           }
         />
       ) : (

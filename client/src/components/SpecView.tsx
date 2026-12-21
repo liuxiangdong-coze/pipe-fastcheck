@@ -4,6 +4,7 @@ import Screen from '@/components/Screen';
 import PageHeader from '@/components/PageHeader';
 import CapsuleTabs from '@/components/CapsuleTabs';
 import DetailCard from '@/components/DetailCard';
+import CadExportButtons from '@/components/CadExportButtons';
 import { fmt } from '@/data';
 import { scrollToDetailCard } from '@/utils/scroll';
 import { filterRecords, recordDn, type SpecCategory } from '@/specs/types';
@@ -189,6 +190,16 @@ export default function SpecView({ category, onBack }: Props) {
                 <span>mm</span>
               </div>
             )
+          }
+          footer={
+            group.buildCad ? (
+              (() => {
+                const cad = group.buildCad(current, filters);
+                return cad ? (
+                  <CadExportButtons filename={cad.filename} content={cad.content} label={cad.label} />
+                ) : null;
+              })()
+            ) : null
           }
         />
       ) : (

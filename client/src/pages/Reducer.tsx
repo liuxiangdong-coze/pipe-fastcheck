@@ -5,6 +5,8 @@ import PageHeader from '@/components/PageHeader';
 import DetailCard from '@/components/DetailCard';
 import { db, fmt, reducerWeight, odByDn } from '@/data';
 import { scrollToDetailCard } from '@/utils/scroll';
+import { reducerLisp, cadCmd } from '@/utils/cad';
+import CadExportButtons from '@/components/CadExportButtons';
 
 export default function Reducer() {
   const nav = useNavigate();
@@ -180,6 +182,22 @@ export default function Reducer() {
               <span>单位</span>
               <span>mm</span>
             </div>
+          }
+          footer={
+            sValid && bigOd != null && smallOd != null ? (
+              <CadExportButtons
+                filename={`Reducer_${selected.big}x${selected.small}.lsp`}
+                content={reducerLisp({
+                  dn: `${selected.big}x${selected.small}`,
+                  bigOd,
+                  smallOd,
+                  wall: s,
+                  len: selected.L,
+                  cmd: cadCmd('reducer', `${selected.big}x${selected.small}`),
+                })}
+                label={`已按大端 ${fmt(bigOd)} × 小端 ${fmt(smallOd)}、长 ${fmt(selected.L)} mm 生成；CAD 中 APPLOAD 加载后输入命令名生成实体`}
+              />
+            ) : null
           }
         />
       ) : (

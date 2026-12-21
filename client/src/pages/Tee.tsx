@@ -5,6 +5,8 @@ import PageHeader from '@/components/PageHeader';
 import DetailCard from '@/components/DetailCard';
 import { db, fmt, teeWeight } from '@/data';
 import { scrollToDetailCard } from '@/utils/scroll';
+import { teeLisp, cadCmd } from '@/utils/cad';
+import CadExportButtons from '@/components/CadExportButtons';
 
 export default function Tee() {
   const nav = useNavigate();
@@ -106,6 +108,21 @@ export default function Tee() {
               <span>单位</span>
               <span>mm</span>
             </div>
+          }
+          footer={
+            sValid && current.teeC != null ? (
+              <CadExportButtons
+                filename={`Tee_DN${current.dn}.lsp`}
+                content={teeLisp({
+                  dn: current.dn,
+                  od: d,
+                  wall: s,
+                  c: current.teeC,
+                  cmd: cadCmd('tee', current.dn),
+                })}
+                label={`已按等径三通、中心至端面 C=${fmt(current.teeC)} mm 生成；CAD 中 APPLOAD 加载后输入命令名生成实体`}
+              />
+            ) : null
           }
         />
       ) : (

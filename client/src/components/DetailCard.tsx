@@ -11,10 +11,11 @@ interface Props {
   header?: ReactNode;
   className?: string;
   id?: string;
+  footer?: ReactNode;
 }
 
 /** 两列「标签 + 数值」卡片布局 */
-export default function DetailCard({ items, mark, header, className = '', id }: Props) {
+export default function DetailCard({ items, mark, header, className = '', id, footer }: Props) {
   return (
     <div className={`card ${className}`} id={id}>
       {header ? <div className="section-head">{header}</div> : null}
@@ -27,6 +28,7 @@ export default function DetailCard({ items, mark, header, className = '', id }: 
         ))}
       </div>
       {mark ? <div style={{ padding: '0 16px 14px' }}>{mark}</div> : null}
+      {footer}
     </div>
   );
 }

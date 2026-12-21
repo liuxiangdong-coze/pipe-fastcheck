@@ -71,6 +71,12 @@ export interface SpecGroup {
   buildMark?: (rec: SpecRecord, activeFilters: Record<string, string>) => MarkLine[];
   /** 行列表模式下的单行展示（缺省：主标识为 DN，右侧取首列值） */
   buildRow?: (rec: SpecRecord, activeFilters: Record<string, string>) => RowRender;
+  /** CAD 实体导出（如法兰）。返回 null 时不显示导出按钮 */
+  buildCad?: (rec: SpecRecord, activeFilters: Record<string, string>) => {
+    filename: string;
+    content: string;
+    label: string;
+  } | null;
   note?: string;
 }
 

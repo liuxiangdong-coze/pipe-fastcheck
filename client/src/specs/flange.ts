@@ -1,5 +1,6 @@
 import { db, fmt, flangeMark, type FlangeItem } from '@/data';
 import type { ColumnDef, MarkLine, SpecCategory, SpecGroup, SpecRecord } from './types';
+import { flangeLisp, cadCmd } from '@/utils/cad';
 
 /** PN 展示顺序（与数据文件一致） */
 export const PN_ORDER = ['PN2.5', 'PN6', 'PN10', 'PN16', 'PN25', 'PN40'];
@@ -91,6 +92,26 @@ function buildMark(rec: SpecRecord, filters: Record<string, string>): MarkLine[]
   ];
 }
 
+/** CAD 实体导出：按当前记录与筛选（型式/PN/密封面）生成法兰实体脚本 */
+function buildCad(
+  rec: SpecRecord,
+  filters: Record<string, string>,
+): { filename: string; content: string; label: string } | null {
+  const pn = filters.pn ?? 'PN16';
+  const D = Number(rec.values.D);
+  const K = Number(rec.values.K);
+  const n = Number(rec.values.n);
+  const L = Number(rec.values.L);
+  const C = Number(rec.values.C);
+  const B1 = Number(rec.values.B1A);
+  if (![D, K, n, L, C, B1].every(Number.isFinite) || D <= 0 || C <= 0) return null;
+  return {
+    filename: `Flange_${rec.dn}_${pn.replace(/\./g, '')}.lsp`,
+    content: flangeLisp({ dn: rec.dn, pn, D, K, n, L, C, B1, cmd: cadCmd('flange', rec.dn, pn.replace(/\./g, '')) }),
+    label: `已按 ${pn}、外径 ${fmt(D)} mm、厚度 ${fmt(C)} mm、${n} 孔生成；CAD 中 APPLOAD 加载后输入命令名生成法兰实体`,
+  };
+}
+
 const group: SpecGroup = {
   id: 'flange-pl',
   name: '板式平焊法兰 PL',
@@ -104,6 +125,7 @@ const group: SpecGroup = {
   columns,
   records: buildRecords(),
   buildMark,
+  buildCad,
   note: '标记规则：PL {dn}-{pn} {密封面}；B 系列钢管须在 DN 后加 (B)，如 PL 100(B)-16 RF；漏写默认按 A 系列供货。当前版本收录 PL 型突面 RF（RF 为最常见密封面），其余型式与密封面将在数据扩展后陆续入库。理论重量按 A 系列内径近似计算（圆环柱体积扣除螺栓孔，未计凸台），供选材参考。',
 };
 

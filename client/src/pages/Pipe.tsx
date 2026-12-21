@@ -6,6 +6,8 @@ import CapsuleTabs from '@/components/CapsuleTabs';
 import DetailCard from '@/components/DetailCard';
 import { db, fmt } from '@/data';
 import { scrollToDetailCard } from '@/utils/scroll';
+import { pipeLisp, cadCmd } from '@/utils/cad';
+import CadExportButtons from '@/components/CadExportButtons';
 
 export default function Pipe() {
   const nav = useNavigate();
@@ -123,6 +125,21 @@ export default function Pipe() {
               <span>单位</span>
               <span>kg/m</span>
             </div>
+          }
+          footer={
+            sValid ? (
+              <CadExportButtons
+                filename={`Pipe_DN${current.dn}_${series}.lsp`}
+                content={pipeLisp({
+                  dn: current.dn,
+                  od,
+                  wall: s,
+                  len: 6000,
+                  cmd: cadCmd('pipe', current.dn, series),
+                })}
+                label="已按当前 A/B 系列外径与壁厚生成；CAD 中 APPLOAD 加载后输入命令名即可生成 6 米钢管实体"
+              />
+            ) : null
           }
         />
       ) : (
