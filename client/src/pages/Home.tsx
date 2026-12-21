@@ -70,7 +70,7 @@ export default function Home() {
       {
         key: 'flange',
         name: '法兰',
-        standard: 'HG/T 20592\n板式平焊法兰 PL',
+        standard: 'HG/T 20592\nPL/SO/WN/BL 常用型式',
         count: flangeCount,
         icon: <IconFlange />,
         to: '/flange',
@@ -89,16 +89,17 @@ export default function Home() {
 
     const groups: MatchGroup[] = [];
 
-    // 法兰：匹配 dn
+    // 法兰：匹配 dn（含型式 type，PL/SO/WN/BL 各自成行）
     const flangeHits: MatchGroup['items'] = [];
     for (const pn of Object.keys(db.flange)) {
-      const it = db.flange[pn].find((f) => f.dn === n);
-      if (it) {
+      const hits = db.flange[pn].filter((f) => f.dn === n);
+      for (const it of hits) {
+        const type = it.type ?? 'PL';
         flangeHits.push({
-          label: `${pn} · DN ${it.dn}`,
+          label: `${pn} · ${type} · DN ${it.dn}`,
           sub: `D ${fmt(it.D)} · C ${fmt(it.C)} (mm)`,
           value: '法兰',
-          to: `/flange?pn=${encodeURIComponent(pn)}&dn=${it.dn}`,
+          to: `/flange?pn=${encodeURIComponent(pn)}&dn=${it.dn}&type=${type}`,
         });
       }
     }

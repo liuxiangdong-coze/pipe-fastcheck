@@ -1,17 +1,23 @@
 import rawDb from './fittings_db.json';
 
-/** 法兰条目（HG/T 20592 板式平焊 PL） */
+/**
+ * 法兰条目（HG/T 20592 钢制管法兰 PN 系列）
+ * type: PL 板式平焊 / SO 带颈平焊 / WN 带颈对焊 / BL 法兰盖（盲板）
+ */
 export interface FlangeItem {
   dn: number;
+  type?: 'PL' | 'SO' | 'WN' | 'BL'; // 缺省视为 PL
   D: number; // 法兰外径
   K: number; // 螺栓孔中心圆
   L: number; // 螺栓孔直径
   n: number; // 螺栓孔数量
   Th: string; // 螺纹规格
   C: number; // 法兰厚度
-  d: number; // 突面直径
-  B1A: number; // 法兰内径 A 系列
-  B1B: number; // 法兰内径 B 系列
+  d: number; // 突面直径（BL 法兰盖为密封面直径；SO/WN 视型式）
+  N?: number; // 颈部大端外径（SO/WN）
+  H?: number; // 颈部高度（SO/WN）
+  B1A?: number; // 法兰内径 A 系列（BL 无内径）
+  B1B?: number; // 法兰内径 B 系列（BL 无内径）
 }
 
 /** 钢管条目（GB/T 8163） */
@@ -68,10 +74,10 @@ export const db = rawDb as unknown as DbData;
 export const PN_LEVELS = ['PN2.5', 'PN6', 'PN10', 'PN16', 'PN25', 'PN40'] as const;
 export type PNLevel = (typeof PN_LEVELS)[number];
 
-/** 法兰标记：PL {dn}-{pn} RF / PL {dn}(B)-{pn} RF */
-export function flangeMark(item: FlangeItem, pn: string, series: 'A' | 'B' = 'A'): string {
+/** 法兰标记：{type} {dn}-{pn} RF / {type} {dn}(B)-{pn} RF */
+export function flangeMark(item: FlangeItem, pn: string, series: 'A' | 'B' = 'A', type: string = 'PL'): string {
   const pnShort = pn.replace('PN', '');
-  return `PL ${item.dn}${series === 'B' ? '(B)' : ''}-${pnShort} RF`;
+  return `${type} ${item.dn}${series === 'B' ? '(B)' : ''}-${pnShort} RF`;
 }
 
 /** 数值格式化：原样输出，不做四舍五入或改写；null/NaN 显示「—」 */
