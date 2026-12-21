@@ -2,8 +2,8 @@ import { db, fmt, flangeMark, type FlangeItem } from '@/data';
 import type { ColumnDef, MarkLine, SpecCategory, SpecGroup, SpecRecord } from './types';
 import { flangeLisp, cadCmd } from '@/utils/cad';
 
-/** PN 展示顺序（与数据文件一致） */
-export const PN_ORDER = ['PN2.5', 'PN6', 'PN10', 'PN16', 'PN25', 'PN40'];
+/** PN 展示顺序（与数据文件一致）；WN/BL 覆盖 PN63/PN100/PN160 高压段 */
+export const PN_ORDER = ['PN2.5', 'PN6', 'PN10', 'PN16', 'PN25', 'PN40', 'PN63', 'PN100', 'PN160'];
 
 /**
  * 密封面形式选项（HG/T 20592）
@@ -57,6 +57,7 @@ function buildRecords(): SpecRecord[] {
           H: it.H ?? null,
           B1A: it.B1A ?? null,
           B1B: it.B1B ?? null,
+          W: it.W ?? null,
         },
       });
     }
@@ -83,11 +84,13 @@ const columns: ColumnDef[] = [
     key: 'W',
     label: '理论重量',
     unit: 'kg',
-    // 按型式近似计算：
+    // 优先使用 HG/T 20592 标准附表公称重量 W（数据文件收录）；个别缺省按型式近似公式计算：
     // PL/SO：圆环柱体积(π/4×(D²−B1²)×C)扣除螺栓孔(n×π/4×L²×C)，×7.85e-6
     // BL(法兰盖)：实心圆盘(π/4×D²×C)扣除螺栓孔，无内径
     // WN：带颈对焊按圆环近似（未计锥颈，供参考）
     value: (r) => {
+      const stdW = Number(r.values.W);
+      if (Number.isFinite(stdW) && stdW > 0) return stdW;
       const type = r.dims?.type ?? 'PL';
       const D = Number(r.values.D);
       const C = Number(r.values.C);
@@ -158,7 +161,7 @@ const group: SpecGroup = {
   records: buildRecords(),
   buildMark,
   buildCad,
-  note: '标记规则：{type} {dn}-{pn} {密封面}；B 系列钢管须在 DN 后加 (B)，如 PL 100(B)-16 RF；漏写默认按 A 系列供货。当前收录型式：PL 板式平焊（全 DN）、SO 带颈平焊 / WN 带颈对焊 / BL 法兰盖（陆续入库，以数据文件为准）。理论重量按 A 系列内径近似计算（圆环柱体积扣除螺栓孔，未计凸台与锥颈），供选材参考。',
+  note: '标记规则：{type} {dn}-{pn} {密封面}；B 系列钢管须在 DN 后加 (B)，如 PL 100(B)-16 RF；漏写默认按 A 系列供货。当前收录常用型式：PL 板式平焊（PN2.5~PN40）、SO 带颈平焊（PN6~PN40）、WN 带颈对焊（PN10~PN160）、BL 法兰盖（PN2.5~PN160）。理论重量 W 优先取自 HG/T 20592 标准附表（kg），个别缺省按型式近似公式计算供参考。',
 };
 
 export const flangeCategory: SpecCategory = {

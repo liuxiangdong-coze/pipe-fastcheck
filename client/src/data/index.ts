@@ -18,6 +18,7 @@ export interface FlangeItem {
   H?: number; // 颈部高度（SO/WN）
   B1A?: number; // 法兰内径 A 系列（BL 无内径）
   B1B?: number; // 法兰内径 B 系列（BL 无内径）
+  W?: number; // 标准理论重量 kg（HG/T 20592 附表公称重量）
 }
 
 /** 钢管条目（GB/T 8163） */
@@ -52,6 +53,9 @@ export interface FlangeMap {
   PN16: FlangeItem[];
   PN25: FlangeItem[];
   PN40: FlangeItem[];
+  PN63: FlangeItem[];
+  PN100: FlangeItem[];
+  PN160: FlangeItem[];
 }
 
 export interface DbData {
@@ -71,7 +75,7 @@ export interface DbData {
 export const db = rawDb as unknown as DbData;
 
 /** 压力等级展示顺序 */
-export const PN_LEVELS = ['PN2.5', 'PN6', 'PN10', 'PN16', 'PN25', 'PN40'] as const;
+export const PN_LEVELS = ['PN2.5', 'PN6', 'PN10', 'PN16', 'PN25', 'PN40', 'PN63', 'PN100', 'PN160'] as const;
 export type PNLevel = (typeof PN_LEVELS)[number];
 
 /** 法兰标记：{type} {dn}-{pn} RF / {type} {dn}(B)-{pn} RF */
