@@ -90,6 +90,7 @@ export default function Pipe() {
       {current ? (
         <DetailCard
           id="detail-anchor"
+          className="pipe-calc"
           header={
             <>
               <h2 className="section-title">壁厚计算器 · DN {current.dn}</h2>
@@ -97,9 +98,9 @@ export default function Pipe() {
             </>
           }
           items={[
-            { label: '外径 D (固定)', value: fmt(od) },
+            { label: '外径 D', value: <span className="calc-fixed">{fmt(od)} mm</span> },
             {
-              label: '壁厚 S',
+              label: '请输入壁厚 S',
               value: (
                 <div className="calc-form" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <div className="calc-input-wrap" style={{ flex: 1, minWidth: 0 }}>
@@ -116,14 +117,32 @@ export default function Pipe() {
                 </div>
               ),
             },
-            { label: '内径', value: innerD == null ? '—' : fmt(innerD) },
-            { label: '理论重量 kg/m', value: weight == null ? '—' : weight.toFixed(2) },
-            { label: '6 米定尺重量', value: weight == null ? '—' : (weight * 6).toFixed(1) },
+            {
+              label: '内径',
+              value: innerD == null ? '—' : (
+                <span className="calc-fixed">
+                  {fmt(innerD)} mm
+                  <em className="calc-hint">{fmt(od)} − 2×{sValid ? s : 'S'}</em>
+                </span>
+              ),
+            },
+            {
+              label: '理论重量',
+              value: weight == null ? '—' : (
+                <span className="calc-fixed">{weight.toFixed(2)} kg/m</span>
+              ),
+            },
           ]}
           mark={
-            <div className="mark">
-              <span>单位</span>
-              <span>kg/m</span>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div className="mark">
+                <span>备注</span>
+                <span>D 为定型外径，不可修改</span>
+              </div>
+              <div className="mark">
+                <span>6 米定尺重量</span>
+                <span>{weight == null ? '—' : `≈ ${(weight * 6).toFixed(1)} kg`}</span>
+              </div>
             </div>
           }
           footer={

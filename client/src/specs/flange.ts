@@ -7,8 +7,9 @@ export const PN_ORDER = ['PN2.5', 'PN6', 'PN10', 'PN16', 'PN25', 'PN40', 'PN63',
 
 /**
  * 密封面形式选项（HG/T 20592）
- * 当前版本收录：突面 RF（数据行 dims.seal = 'RF'）。
- * 后续补充 FM/M/T/G 等密封面时，把对应数据行的 dims.seal 写为对应值即可自动入库。
+ * 密封面是同一法兰实体的变体维度（连接尺寸 D/K/L/n/Th/C 相同），
+ * 数据行 dims.seal 声明该行实际收录的密封面集合（逗号分隔多值）：
+ * RF/FF 全行收录（FF 参考突面尺寸）；FM/M、T/G 仅 CSV 有对应尺寸要素的行收录。
  */
 export const SEAL_OPTIONS = [
   { value: 'RF', label: 'RF 突面' },
@@ -42,9 +43,14 @@ function buildRecords(): SpecRecord[] {
     const arr = db.flange[pn] ?? [];
     for (const it of arr) {
       const type = it.type ?? 'PL';
+      // 密封面支持集：RF/FF 全行收录（FF 参考突面尺寸 d）；
+      // FM/M 需 CSV 有 f2/f3 密封面尺寸；T/G 需 CSV 有 gW/gX/gY/gZ 尺寸要素
+      const seals: string[] = ['RF', 'FF'];
+      if (it.f2 != null && it.f3 != null) seals.push('FM', 'M');
+      if (it.gW != null && it.gX != null && it.gY != null && it.gZ != null) seals.push('T', 'G');
       records.push({
         dn: it.dn,
-        dims: { type, pn, seal: 'RF' },
+        dims: { type, pn, seal: seals.join(',') },
         values: {
           D: it.D,
           K: it.K,
@@ -120,8 +126,8 @@ function buildMark(rec: SpecRecord, filters: Record<string, string>): MarkLine[]
   return [
     { label: '单位', value: 'mm' },
     { label: '型式 · 密封面', value: `${type} · ${seal}` },
-    { label: 'A 系列', value: flangeMark(item, pn, 'A', type) },
-    { label: 'B 系列', value: flangeMark(item, pn, 'B', type) },
+    { label: 'A 系列', value: flangeMark(item, pn, 'A', type, seal) },
+    { label: 'B 系列', value: flangeMark(item, pn, 'B', type, seal) },
   ];
 }
 
@@ -161,7 +167,7 @@ const group: SpecGroup = {
   records: buildRecords(),
   buildMark,
   buildCad,
-  note: '标记规则：{type} {dn}-{pn} {密封面}；B 系列钢管须在 DN 后加 (B)，如 PL 100(B)-16 RF；漏写默认按 A 系列供货。当前收录常用型式：PL 板式平焊（PN2.5~PN40）、SO 带颈平焊（PN6~PN40）、WN 带颈对焊（PN10~PN160）、BL 法兰盖（PN2.5~PN160）。理论重量 W 优先取自 HG/T 20592 标准附表（kg），个别缺省按型式近似公式计算供参考。',
+  note: '标记规则：{type} {dn}-{pn} {密封面}；B 系列钢管须在 DN 后加 (B)，如 PL 100(B)-16 RF。密封面为同一法兰实体的变体维度（连接尺寸不变）：RF/FF 全行收录（FF 参考突面尺寸），FM/M、T/G 及 RJ 等按 HG/T 20592 附录尺寸要素实际收录的行提供，选择该密封面时型号表达自动切换（如 SO 100-16 FM）。当前收录常用型式：PL 板式平焊（PN2.5~PN40）、SO 带颈平焊（PN6~PN40）、WN 带颈对焊（PN10~PN160）、BL 法兰盖（PN2.5~PN160）。理论重量 W 优先取自 HG/T 20592 标准附表（kg），个别缺省按型式近似公式计算供参考。',
 };
 
 export const flangeCategory: SpecCategory = {

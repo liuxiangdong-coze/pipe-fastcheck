@@ -87,7 +87,11 @@ export interface SpecCategory {
   groups: SpecGroup[];
 }
 
-/** 按当前筛选值过滤记录：记录 dims 中已声明且与筛选值不同的维度被剔除 */
+/**
+ * 按当前筛选值过滤记录：记录 dims 中已声明且与筛选值不同的维度被剔除。
+ * dims 值支持逗号分隔的多个取值（如 "RF,FF,FM,M,T,G"），命中任一即匹配，
+ * 用于「一个实体数据行声明支持多种形式变体」的数据结构（例：法兰密封面）。
+ */
 export function filterRecords(
   records: SpecRecord[],
   filters: Record<string, string>,
@@ -98,7 +102,8 @@ export function filterRecords(
     const dims = r.dims ?? {};
     for (const [k, v] of active) {
       const dv = dims[k];
-      if (dv !== undefined && dv !== v) return false;
+      if (dv === undefined) continue;
+      if (!String(dv).split(',').map((s) => s.trim()).includes(v)) return false;
     }
     return true;
   });

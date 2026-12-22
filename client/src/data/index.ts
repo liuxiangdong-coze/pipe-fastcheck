@@ -19,6 +19,20 @@ export interface FlangeItem {
   B1A?: number; // 法兰内径 A 系列（BL 无内径）
   B1B?: number; // 法兰内径 B 系列（BL 无内径）
   W?: number; // 标准理论重量 kg（HG/T 20592 附表公称重量）
+  // —— 密封面尺寸要素（HG/T 20592 附录，仅 CSV 有值时收录；其余同 RF，用 d 参考）——
+  f1?: number; // RF 凸台高度
+  f2?: number; // FM/M 密封面高度
+  f3?: number; // FM/M 密封面凹深
+  gW?: number; // T/G 榫槽面宽度（CSV 列 W）
+  gX?: number; // T/G 榫槽面 X
+  gY?: number; // T/G 榫槽面 Y
+  gZ?: number; // T/G 榫槽面 Z
+  gb?: number; // 榫槽面 b
+  rjD?: number; // RJ 环连接面槽直径
+  rjP?: number; // RJ 环连接面节圆
+  rjE?: number; // RJ 槽深
+  rjF?: number; // RJ 槽宽
+  rjR?: number; // RJ 槽底圆角
 }
 
 /** 钢管条目（GB/T 8163） */
@@ -78,10 +92,16 @@ export const db = rawDb as unknown as DbData;
 export const PN_LEVELS = ['PN2.5', 'PN6', 'PN10', 'PN16', 'PN25', 'PN40', 'PN63', 'PN100', 'PN160'] as const;
 export type PNLevel = (typeof PN_LEVELS)[number];
 
-/** 法兰标记：{type} {dn}-{pn} RF / {type} {dn}(B)-{pn} RF */
-export function flangeMark(item: FlangeItem, pn: string, series: 'A' | 'B' = 'A', type: string = 'PL'): string {
+/** 法兰标记：{type} {dn}-{pn} {seal} / {type} {dn}(B)-{pn} {seal}，默认密封面 RF */
+export function flangeMark(
+  item: FlangeItem,
+  pn: string,
+  series: 'A' | 'B' = 'A',
+  type: string = 'PL',
+  seal: string = 'RF',
+): string {
   const pnShort = pn.replace('PN', '');
-  return `${type} ${item.dn}${series === 'B' ? '(B)' : ''}-${pnShort} RF`;
+  return `${type} ${item.dn}${series === 'B' ? '(B)' : ''}-${pnShort} ${seal}`;
 }
 
 /** 数值格式化：原样输出，不做四舍五入或改写；null/NaN 显示「—」 */

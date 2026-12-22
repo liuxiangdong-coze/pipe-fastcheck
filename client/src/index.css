@@ -430,7 +430,29 @@ body {
   border-radius: var(--radius);
 }
 
-/* 计算器 */
+/* 计算器（壁厚计算器竖向四行：外径/壁厚/内径/理论重量） */
+.pipe-calc .lv-grid {
+  grid-template-columns: 1fr;
+}
+
+.calc-fixed {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+  font-family: var(--mono);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.calc-hint {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-tertiary);
+  font-family: var(--font);
+}
+
 .calc-form {
   display: flex;
   align-items: center;
