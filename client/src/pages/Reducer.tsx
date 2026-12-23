@@ -134,6 +134,7 @@ export default function Reducer() {
       {selected ? (
         <DetailCard
           id="detail-anchor"
+          className="pipe-calc"
           header={
             <>
               <h2 className="section-title">
@@ -175,12 +176,23 @@ export default function Reducer() {
                 </div>
               ),
             },
-            { label: '理论重量', value: weight == null ? '—' : `${weight.toFixed(2)} kg` },
+            {
+              label: '理论重量',
+              value: weight == null ? '—' : (
+                <span className="calc-fixed">{weight.toFixed(2)} kg</span>
+              ),
+            },
           ]}
           mark={
-            <div className="mark">
-              <span>单位</span>
-              <span>mm</span>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div className="mark">
+                <span>单位</span>
+                <span>mm</span>
+              </div>
+              <div className="mark">
+                <span>备注</span>
+                <span>重量按锥台平均周长展开折算</span>
+              </div>
             </div>
           }
           footer={

@@ -101,6 +101,7 @@ export default function Elbow() {
       {current ? (
         <DetailCard
           id="detail-anchor"
+          className="pipe-calc"
           header={
             <>
               <h2 className="section-title">DN {current.dn} 尺寸</h2>
@@ -109,23 +110,32 @@ export default function Elbow() {
           }
           items={[
             { label: '公称直径 DN', value: fmt(current.dn) },
-            { label: '外径 A 系列', value: fmt(current.odA) },
-            { label: '外径 B 系列', value: fmt(current.odB) },
+            { label: '外径 A 系列', value: `${fmt(current.odA)} mm` },
+            { label: '外径 B 系列', value: `${fmt(current.odB)} mm` },
             {
               label: '90° 长半径 a',
-              value: current.a90LR == null ? '—' : fmt(current.a90LR),
+              value: current.a90LR == null ? '—' : `${fmt(current.a90LR)} mm`,
             },
             {
               label: '90° 短半径 a',
-              value: current.a90SR == null ? '—' : fmt(current.a90SR),
+              value: current.a90SR == null ? '—' : `${fmt(current.a90SR)} mm`,
             },
             {
               label: '45° 长半径 b',
-              value: current.b45LR == null ? '—' : fmt(current.b45LR),
+              value: current.b45LR == null ? '—' : `${fmt(current.b45LR)} mm`,
             },
             {
-              label: '中心至端面尺寸',
-              value: dim == null ? '—' : `${fmt(dim)} mm`,
+              label: '弯曲半径 R',
+              value: cadRadius == null ? '—' : (
+                <span className="calc-fixed">
+                  {fmt(cadRadius)} mm
+                  {type === '45LR' ? (
+                    <em className="calc-hint">由 b = R·tan22.5° 反推</em>
+                  ) : (
+                    <em className="calc-hint">{angleLabel(type)} 弯头 R = 中心至端面</em>
+                  )}
+                </span>
+              ),
             },
             {
               label: '壁厚 S',
@@ -145,12 +155,23 @@ export default function Elbow() {
                 </div>
               ),
             },
-            { label: '理论重量', value: weight == null ? '—' : `${weight.toFixed(2)} kg` },
+            {
+              label: '理论重量',
+              value: weight == null ? '—' : (
+                <span className="calc-fixed">{weight.toFixed(2)} kg</span>
+              ),
+            },
           ]}
           mark={
-            <div className="mark">
-              <span>单位</span>
-              <span>mm</span>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div className="mark">
+                <span>单位</span>
+                <span>mm</span>
+              </div>
+              <div className="mark">
+                <span>备注</span>
+                <span>{type === '45LR' ? 'R = b ÷ tan22.5°，b 为中心至端面' : 'R 为中心至端面尺寸'}</span>
+              </div>
             </div>
           }
           footer={
