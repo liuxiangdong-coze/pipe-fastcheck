@@ -45,49 +45,87 @@ export interface PipeItem {
 }
 
 /**
- * Class 系列法兰条目（GB/T 9124.2 / HG/T 20615-2009 美洲体系 · 尺寸一致）
- * 型式：SO 带颈平焊 / WN 带颈对焊 / LWN 长高颈 / IF 整体 / SW 承插焊 / TH 螺纹 / PJ 对焊环松套 / BL 法兰盖
+ * Class 系列法兰条目（GB/T 9124.2-2019 钢制管法兰 · Class 系列）
+ * 型式：SO 带颈平焊 / WN 带颈对焊 / SW 承插焊 / TH 螺纹 / BL 法兰盖
+ * 字段沿用标准表头符号：A 钢管外径 / D 法兰外径 / K 螺栓孔中心圆 / L 螺栓孔直径 /
+ * n 螺栓孔数量 / Th 螺栓规格 / C 法兰厚度 / H 法兰高度 / N 法兰颈大端外径 /
+ * r 颈部转角半径 / B 法兰内径 / R 突面直径 / f1 突面高度。
+ * SW 附加：B1 承插孔径 / T 承插孔深；TH 附加：Tmin 最小螺纹长度 / Qmin 最小沉孔直径。
  */
 export interface ClassFlangeItem {
-  type: 'SO' | 'WN' | 'LWN' | 'IF' | 'SW' | 'TH' | 'PJ' | 'BL';
+  type: 'SO' | 'WN' | 'SW' | 'TH' | 'BL';
   dn: number; // DN 公称通径
-  nps?: string; // NPS 英制规格（如 1/2、3/4、1、1 1/4…）
+  nps?: string; // NPS 英制规格（如 1/2、3/4、1、1¼…）
   A?: number; // 钢管外径（法兰焊端外径）
   D: number; // 法兰外径
   K: number; // 螺栓孔中心圆直径
   L: number; // 螺栓孔直径
-  Th: string; // 螺栓规格
+  Th?: string; // 螺栓规格
   n: number; // 螺栓孔数量
   C: number; // 法兰厚度
-  Cmin?: number; // 整体法兰允许最小厚度（阀门端）
-  N?: number; // 法兰颈大端外径
-  B?: number; // 法兰内径
-  B1?: number; // 承插焊法兰内径 B1
   H?: number; // 法兰高度
-  S?: number; // 整体法兰颈部最小壁厚
-  B2?: number; // 承插焊承插孔径
-  U?: number; // 承插孔深
-  thread?: string; // 螺纹法兰管螺纹规格 Rc/NPT（英寸）
-  R1?: number; // 对焊环松套圆角 R1
-  hsH?: number; // 对焊环松套对焊环高度 h
-  hsD?: number; // 对焊环松套对焊环外径 d
+  N?: number; // 法兰颈大端外径
+  r?: string; // 颈部转角半径（标注为 ≥ 值）
+  B?: number; // 法兰内径（WN/SO/SW）
+  R?: number; // 突面（RF）直径
+  f1?: number; // 突面高度
+  B1?: number; // 承插焊承插孔径
+  T?: number; // 承插孔深度（SW）
+  Tmin?: number; // 螺纹最小螺纹长度（TH）
+  Qmin?: number; // 螺纹最小沉孔直径（TH）
 }
 
-/** GB/T 9124.1 PN 系列法兰条目（当前收录 PL/SO/WN × PN10~40，DN10~300） */
+/** GB/T 9124.1-2019 PN 系列法兰条目（PL/WN/SW/BL/PJ·松套类，PN2.5~PN400） */
+export type GbFlangeType =
+  | 'PL' // 板式平焊
+  | 'WN' // 带颈对焊
+  | 'SW' // 承插焊
+  | 'BL' // 法兰盖
+  | 'PJ' // 平焊环松套
+  | 'PJ-A' // 对焊环松套（A 型）
+  | 'PJ-B' // 对焊环松套（B 型）
+  | 'PJ-FL' // 管端翻边
+  | 'PJ-S'; // 翻边短节
+
 export interface GbFlangeItem {
-  pn: string;
-  type: 'PL' | 'SO' | 'WN';
-  dn: number;
+  type: GbFlangeType;
+  dn: number; // 公称通径
+  // —— 通用（管法兰连接尺寸）——
   D: number; // 法兰外径
   K: number; // 螺栓孔中心圆直径
-  L: number; // 螺栓孔直径（同 d2）
+  L: number; // 螺栓孔直径
   n: number; // 螺栓孔数量
-  Th: string; // 螺栓规格（由螺栓孔直径 L 按标准映射推导）
+  Th?: string; // 螺栓规格
   C: number; // 法兰厚度
-  d: number; // 突面（密封面）直径
-  f: number; // 突面高度
-  B1A: number; // 法兰内径 A 系列
-  B1B: number; // 法兰内径 B 系列
+  // —— 钢管/法兰内孔 ——
+  A1?: number; // 钢管外径（系列Ⅰ）
+  A2?: number; // 钢管外径（系列Ⅱ，空表示仅 A 系列）
+  B1a?: number; // 法兰内径（系列Ⅰ）
+  B1b?: number; // 法兰内径（系列Ⅱ）
+  // —— 突面（RF）密封面 ——
+  d?: number; // 突面直径
+  f1?: number; // 突面高度
+  // —— 带颈型式（WN/SW）——
+  H?: number; // 法兰高度
+  N?: number; // 法兰颈大端外径（SW）
+  N1?: number; // 法兰颈大端外径（系列Ⅰ，WN）
+  N2?: number; // 法兰颈大端外径（系列Ⅱ，WN）
+  S?: number; // 颈部（最小）厚度
+  H1?: number; // 直段长度
+  r?: string; // 颈部转角半径
+  // —— 承插焊（SW）——
+  B2a?: number; // 承插孔径（系列Ⅰ）
+  B2b?: number; // 承插孔径（系列Ⅱ）
+  T?: number; // 承插孔深度
+  // —— 松套/翻边（PJ 系）——
+  E?: number; // 法兰（松套）盘厚度
+  ringD?: number; // 翻边环/对焊环外径
+  ringB1a?: number; // 环内径（系列Ⅰ）
+  ringB1b?: number; // 环内径（系列Ⅱ）
+  ringd?: number; // 对焊环内径（PJ-A）
+  F?: number; // 翻边环厚度 / 翻边高度
+  F1?: number; // 翻边短节厚度
+  H2?: number; // 翻边短节高度
 }
 
 /** 管件条目（GB/T 12459） */
@@ -140,10 +178,10 @@ export type ClassLevel = (typeof CLASS_LEVELS)[number];
 
 export const db = rawDb as unknown as DbData;
 
-/** GB/T 9124.2 Class 系列法兰数据：等级 → 条目（SO/WN/LWN/IF/SW/TH/PJ/BL 全型式） */
+/** GB/T 9124.2-2019 Class 系列法兰数据：等级 → 条目（SO/WN/SW/TH/BL，共 441 条） */
 export const classFlangeDb = classFlange as unknown as Record<ClassLevel, ClassFlangeItem[]>;
 
-/** GB/T 9124.1 PN 系列法兰数据：PN → 条目（PL/SO/WN，PN10~40，DN10~300） */
+/** GB/T 9124.1-2019 PN 系列法兰数据：PN → 条目（PL/WN/SW/BL/PJ 系，共 1025 条） */
 export const gbFlangeDb = gbFlange as unknown as Record<string, GbFlangeItem[]>;
 
 /** 压力等级展示顺序 */

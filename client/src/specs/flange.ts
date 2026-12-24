@@ -461,19 +461,11 @@ export const flangeCategory: SpecCategory = {
  */
 export const FLANGE_STANDARDS: StandardItem[] = [
   {
-    id: 'hg',
-    name: 'HG',
-    full: 'HG/T 20592—2009',
-    desc: '钢制管法兰（PN 系列 · 欧洲体系）',
-    coverage: 'PN2.5 ~ PN160',
-    status: '已收录',
-  },
-  {
     id: 'class',
     name: 'CLASS',
     full: 'GB/T 9124.2—2019',
     desc: '钢制管法兰（Class 系列 · 美洲体系）',
-    coverage: 'Class150 ~ Class2500',
+    coverage: 'Class150 ~ Class2500 · SO/WN/SW/TH/BL',
     status: '已收录',
   },
   {
@@ -481,7 +473,15 @@ export const FLANGE_STANDARDS: StandardItem[] = [
     name: 'GB',
     full: 'GB/T 9124.1—2019',
     desc: '钢制管法兰（PN 系列 · 欧洲体系）',
-    coverage: 'PN10 ~ PN40（DN10~300）',
-    status: '部分收录',
+    coverage: 'PN2.5 ~ PN400 · 9 型式',
+    status: '已收录',
+  },
+  {
+    id: 'hg',
+    name: 'HG',
+    full: 'HG/T 20592—2009',
+    desc: '钢制管法兰（PN 系列，已由 GB/T 9124 替代）',
+    coverage: 'PN2.5 ~ PN160',
+    status: '已收录',
   },
 ];
