@@ -43,6 +43,21 @@ export const GB_PN_ALL = [
   'PN160', 'PN250', 'PN320', 'PN400',
 ];
 
+/** 密封面形式（GB/T 9124.1 PN 系列欧洲体系；当前数据已收录 RF 突面/FF 全平面，其余待补） */
+export const GB_SEAL_OPTIONS = [
+  { value: 'RF', label: 'RF 突面' },
+  { value: 'FF', label: 'FF 全平面' },
+];
+
+/** 可选密封垫（GB/T 9124.1 PN 系列配套，与 HG 体系一致；工程选型以设计文件为准） */
+const GB_GASKET: Record<string, { code: string; name: string; note: string }[]> = {
+  RF: [
+    { code: 'GB/T 9126', name: '非金属平垫片（RF）', note: '非金属平垫片（突面），标记按 DN-PN + 材料，工程选型以设计文件为准' },
+    { code: 'GB/T 13403', name: '缠绕式垫片', note: '缠绕垫型式（基本/带内环/带对中环/带内环对中环）+ DN-PN + 材料代号，工程选型以设计文件为准' },
+  ],
+  FF: [{ code: 'GB/T 9126', name: '非金属平垫片（全平面）', note: '全平面法兰配非金属平垫片，标记按 DN-PN + 材料，工程选型以设计文件为准' }],
+};
+
 const COLS: ColumnDef[] = [
   {
     key: 'A1',
@@ -67,10 +82,11 @@ const COLS: ColumnDef[] = [
   { key: 'f1', label: '突面高 f1', value: (r) => (r.values.f1 != null ? fmt(r.values.f1) : null) },
 ];
 
-function markLines(rec: SpecRecord): MarkLine[] {
+function markLines(rec: SpecRecord, seal: string): MarkLine[] {
   const v = rec.values;
   const t = rec.dims?.type ?? '';
   const lines: MarkLine[] = [];
+  if (seal) lines.push({ label: '型式 · 密封面', value: `${t} · ${seal}` });
   const add = (label: string, value: unknown, mm = true) => {
     if (value != null) lines.push({ label, value: mm ? `${fmt(value as number)} mm` : String(value) });
   };
@@ -119,6 +135,13 @@ function markLines(rec: SpecRecord): MarkLine[] {
   }
   lines.push({ label: '螺栓孔中心圆 K', value: `${fmt(v.K)} mm` });
   lines.push({ label: '螺栓孔 φL × n', value: `φ${fmt(v.L)} × ${v.n}` });
+  // 可选密封垫（按当前密封面显示）
+  if (seal && GB_GASKET[seal]) {
+    lines.push({ label: '可选密封垫', value: `按密封面 ${seal} 选型` });
+    for (const g of GB_GASKET[seal]) {
+      lines.push({ label: g.code, value: g.name, note: g.note });
+    }
+  }
   return lines;
 }
 
@@ -129,7 +152,7 @@ function buildRecords(): SpecRecord[] {
     for (const it of arr) {
       records.push({
         dn: String(it.dn),
-        dims: { type: it.type, pn },
+        dims: { type: it.type, pn, seal: 'RF,FF' },
         values: {
           A1: it.A1 ?? null,
           A2: it.A2 ?? null,
@@ -180,22 +203,31 @@ export const flangeGbCategory: SpecCategory = {
       filters: [
         {
           key: 'type',
-          label: '型式',
+          label: '法兰类型',
           options: GB_TYPE_OPTIONS,
           default: 'WN',
+          mode: 'chips',
         },
         {
           key: 'pn',
           label: '公称压力',
           options: GB_PN_ALL.map((pn) => ({ value: pn, label: pn.replace('PN', 'PN ') })),
           default: 'PN16',
+          mode: 'chips',
+        },
+        {
+          key: 'seal',
+          label: '密封形式',
+          options: GB_SEAL_OPTIONS,
+          default: 'RF',
+          mode: 'chips',
         },
       ],
       typeKeys: ['PL', 'WN', 'SW', 'BL', 'PJ', 'PJ-A', 'PJ-B', 'PJ-FL', 'PJ-S'],
       columns: COLS,
       records: buildRecords(),
       listMode: 'grid',
-      buildMark: (rec) => markLines(rec),
+      buildMark: (rec, active) => markLines(rec, active.seal ?? 'RF'),
       buildCad: (rec, filters) => {
         const v = rec.values;
         const t = rec.dims?.type ?? '';

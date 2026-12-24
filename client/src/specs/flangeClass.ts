@@ -21,6 +21,23 @@ export const CLS_TYPE_OPTIONS = [
   { value: 'BL', label: 'BL 法兰盖' },
 ];
 
+/** 密封面形式（Class 系列 / 美洲体系：RF 突面 · FF 全平面 · RTJ 环连接面） */
+export const CLS_SEAL_OPTIONS = [
+  { value: 'RF', label: 'RF 突面' },
+  { value: 'FF', label: 'FF 全平面' },
+  { value: 'RTJ', label: 'RTJ 环连接面' },
+];
+
+/** 可选密封垫（Class 系列配套，RF/FF 常用 ASME B16.20/B16.21；RTJ 用金属环垫） */
+const CLS_GASKET: Record<string, { code: string; name: string; note: string }[]> = {
+  RF: [
+    { code: 'ASME B16.20', name: '金属缠绕垫片', note: '缠绕垫型式（基本/带内环/带对中环/带内环对中环）+ NPS/Class + 材料代号，工程选型以设计文件为准' },
+    { code: 'ASME B16.21', name: '非金属平垫片', note: '非金属平垫（突面），标记按 NPS-Class + 材料，工程选型以设计文件为准' },
+  ],
+  FF: [{ code: 'ASME B16.21', name: '非金属平垫片（全平面）', note: '全平面法兰配非金属平垫片，标记按 NPS-Class + 材料，工程选型以设计文件为准' }],
+  RTJ: [{ code: 'ASME B16.20', name: '金属环形垫片（RTJ）', note: 'RTJ 环连接面配八角形/椭圆形金属环垫，标记按 NPS-Class + 环垫材料/型式，工程选型以设计文件为准' }],
+};
+
 export const CLS_TYPE_NAMES: Record<string, string> = {
   WN: '带颈对焊钢制管法兰 WN',
   SO: '带颈平焊钢制管法兰 SO',
@@ -59,9 +76,11 @@ const COLS: ColumnDef[] = [
   { key: 'f1', label: '突面高 f1', value: (r) => (r.values.f1 != null ? fmt(r.values.f1) : null) },
 ];
 
-function markLines(rec: SpecRecord, app: string): MarkLine[] {
+function markLines(rec: SpecRecord, app: string, seal: string): MarkLine[] {
   const v = rec.values;
+  const t = rec.dims?.type ?? '';
   const lines: MarkLine[] = [];
+  if (seal) lines.push({ label: '型式 · 密封面', value: `${t} · ${seal}` });
   if (v.H != null) lines.push({ label: '法兰高度 H', value: `${fmt(v.H)} mm` });
   if (v.N != null) lines.push({ label: '颈大端外径 N', value: `${fmt(v.N)} mm` });
   if (v.B != null) lines.push({ label: '法兰内径 B', value: `${fmt(v.B)} mm` });
@@ -73,6 +92,13 @@ function markLines(rec: SpecRecord, app: string): MarkLine[] {
   lines.push({ label: '螺栓孔中心圆 K', value: `${fmt(v.K)} mm` });
   lines.push({ label: '螺栓孔 φL × n', value: `φ${fmt(v.L)} × ${v.n}` });
   if (app) lines.push({ label: '压力级对应', value: app, note: 'Class 等级与 PN 大致对应，选用时应核对标准正文' });
+  // 可选密封垫（按当前密封面显示）
+  if (seal && CLS_GASKET[seal]) {
+    lines.push({ label: '可选密封垫', value: `按密封面 ${seal} 选型` });
+    for (const g of CLS_GASKET[seal]) {
+      lines.push({ label: g.code, value: g.name, note: g.note });
+    }
+  }
   return lines;
 }
 
@@ -83,7 +109,7 @@ function buildRecords(): SpecRecord[] {
     for (const it of arr) {
       records.push({
         dn: String(it.dn),
-        dims: { type: it.type, cl },
+        dims: { type: it.type, cl, seal: 'RF,FF,RTJ' },
         values: {
           nps: it.nps ?? null,
           A: it.A ?? null,
@@ -121,15 +147,24 @@ export const flangeClassCategory: SpecCategory = {
       filters: [
         {
           key: 'type',
-          label: '型式',
+          label: '型式和类别',
           options: CLS_TYPE_OPTIONS,
           default: 'WN',
+          mode: 'chips',
         },
         {
           key: 'cl',
           label: '压力等级',
           options: CLASS_LEVELS.map((cl) => ({ value: cl, label: `${cl}（${CLS_PN_HINT[cl]}）` })),
           default: 'Class150',
+          mode: 'chips',
+        },
+        {
+          key: 'seal',
+          label: '密封形式',
+          options: CLS_SEAL_OPTIONS,
+          default: 'RF',
+          mode: 'chips',
         },
       ],
       typeKeys: ['WN', 'SO', 'SW', 'TH', 'BL'],
@@ -137,7 +172,7 @@ export const flangeClassCategory: SpecCategory = {
       records: buildRecords(),
       listMode: 'grid',
       buildMark: (rec, active) =>
-        markLines(rec, active.cl ? CLS_PN_HINT[active.cl] ?? '' : ''),
+        markLines(rec, active.cl ? CLS_PN_HINT[active.cl] ?? '' : '', active.seal ?? 'RF'),
       buildCad: (rec, filters) => {
         const v = rec.values;
         const t = rec.dims?.type ?? '';
