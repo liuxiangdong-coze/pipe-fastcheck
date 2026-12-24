@@ -113,6 +113,7 @@ export default function PipeCalc({ onBack }: Props) {
             },
             {
               label: '请输入壁厚 S',
+              full: true,
               value: (
                 <div className="calc-form" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <div className="calc-input-wrap" style={{ flex: 1, minWidth: 0 }}>
@@ -131,6 +132,7 @@ export default function PipeCalc({ onBack }: Props) {
             },
             {
               label: '内径',
+              full: true,
               value: innerD == null ? '—' : (
                 <span className="calc-fixed">
                   {fmt(innerD)} mm

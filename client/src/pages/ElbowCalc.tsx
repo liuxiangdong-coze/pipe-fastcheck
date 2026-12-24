@@ -117,6 +117,7 @@ export default function ElbowCalc({ onBack }: { onBack: () => void }) {
             },
             {
               label: '90° 短半径 a',
+              full: true,
               value: current.a90SR == null ? (
                 <span className="calc-hint">无对应标准数据（标准表以 — 表示）</span>
               ) : (
@@ -129,6 +130,7 @@ export default function ElbowCalc({ onBack }: { onBack: () => void }) {
             },
             {
               label: '弯曲半径 R',
+              full: true,
               value: cadRadius == null ? '—' : (
                 <span className="calc-fixed">
                   {fmt(cadRadius)} mm
@@ -142,6 +144,7 @@ export default function ElbowCalc({ onBack }: { onBack: () => void }) {
             },
             {
               label: '壁厚 S',
+              full: true,
               value: (
                 <div className="calc-form" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <div className="calc-input-wrap" style={{ flex: 1, minWidth: 0 }}>

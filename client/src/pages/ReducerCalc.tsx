@@ -162,6 +162,7 @@ export default function ReducerCalc({ onBack }: { onBack: () => void }) {
             },
             {
               label: '壁厚 S',
+              full: true,
               value: (
                 <div className="calc-form" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <div className="calc-input-wrap" style={{ flex: 1, minWidth: 0 }}>
