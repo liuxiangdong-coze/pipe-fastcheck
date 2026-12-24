@@ -143,7 +143,8 @@ const columns: ColumnDef[] = [
 
 /**
  * 可选标准密封垫（HG/T 20592 配套垫片标准 HG/T 20606~20612 全 7 种，按密封面选型）
- * 代号规则：{标准号} {密封面} {DN}-{PN}，如 HG/T 20606 RF 100-16
+ * 代号规则：{标准号} {形式/密封面} {DN}-{PN} {材料代号4位}，
+ * 如 HG/T 20606 RF 100-16 0A0A（材料代号 4 位以标准附录 A 为准，待录入）
  */
 const GASKET_OPTIONS: Record<string, { code: string; name: string }[]> = {
   RF: [
@@ -177,6 +178,28 @@ const GASKET_OPTIONS: Record<string, { code: string; name: string }[]> = {
   RJ: [{ code: 'HG/T 20612', name: '金属环形垫片' }],
 };
 
+/**
+ * 垫片材料代号（4 位数字）对照表
+ * 规则：4 位数字，每位含义按 HG/T 20606 / HG/T 20610 附录 A。
+ * ⚠️ 待标准原文核对后录入，例：{ code: '0603', name: '聚四氟乙烯(PTFE)' }
+ */
+export const GASKET_MATERIAL_CODES: { code: string; name: string }[] = [];
+
+/**
+ * 垫片完整代号生成：{标准号} {密封面} {DN}-{PN} {材料代号 4 位}
+ * 例：HG/T 20606 RF 100-16 0603；材料代号未录时省略该段
+ */
+export function gasketMark(
+  std: string,
+  seal: string,
+  dn: number,
+  pnShort: string,
+  material?: string,
+): string {
+  const m = material && material.trim() ? ` ${material.trim()}` : '';
+  return `${std} ${seal} ${dn}-${pnShort}${m}`;
+}
+
 function buildMark(rec: SpecRecord, filters: Record<string, string>): MarkLine[] {
   const pn = filters.pn ?? 'PN16';
   const seal = filters.seal ?? 'RF';
@@ -204,16 +227,20 @@ function buildMark(rec: SpecRecord, filters: Record<string, string>): MarkLine[]
       lines.push({ label: 'RJ 槽底圆角', value: `${fmt(Number(rec.values.rjR))} mm` });
     }
   }
-  // 可选标准密封垫（置于法兰代号下方）
+  // 可选标准密封垫（置于法兰代号下方，完整代号生成）
   const gaskets = GASKET_OPTIONS[seal] ?? [];
   if (gaskets.length) {
     lines.push({ label: '可选密封垫', value: `按密封面 ${seal} 选型` });
     for (const g of gaskets) {
       lines.push({
         label: g.code,
-        value: `${seal} ${rec.dn}-${pn.replace('PN', '')} · ${g.name}`,
+        value: `${gasketMark(g.code, seal, Number(rec.dn), pn.replace('PN', ''))} · ${g.name}`,
       });
     }
+    lines.push({
+      label: '密封垫标记',
+      value: '标准号 + 密封面代号 + 公称尺寸-公称压力 + 材料代号(4位)，形式代号与材料对照以 HG/T 20606~20612 附录为准',
+    });
   }
   return lines;
 }
