@@ -65,7 +65,7 @@ export default function PipeStd5310({
           className="calc-input"
           style={{ width: '100%', border: 'none', outline: 'none', background: 'transparent', fontSize: 15 }}
           type="text"
-          placeholder="搜索牌号 / 统一数字代号，如 12Cr1MoVG 或 A31128"
+          placeholder="搜索牌号 / 代号，如 12Cr1MoVG 或 A31128"
           value={kw}
           onChange={(e) => {
             setKw(e.target.value);
@@ -90,7 +90,7 @@ export default function PipeStd5310({
           const opened = activeNo === g.no;
           return (
             <div
-              className="row"
+              className="grade-row"
               key={g.no}
               style={opened ? { background: 'var(--primary-bg)' } : undefined}
               onClick={() => {
@@ -99,20 +99,16 @@ export default function PipeStd5310({
                 if (opening) scrollToDetailCard();
               }}
             >
-              <div>
-                <div className="row-label">
-                  {g.name}
-                  <span style={{ fontSize: 13, color: 'var(--text-tertiary)', marginLeft: 8 }}>
-                    {g.code}
-                  </span>
-                </div>
-                <div className="row-sub">
-                  {CLS_LABEL[g.cls]}
-                  {g.density != null ? ` · 密度 ${g.density} g/cm³` : ''}
+              <div className="grade-row-main">
+                <div className="grade-row-name">{g.name}</div>
+                <div className="grade-row-sub">
+                  <span className="code">{g.code}</span> · {CLS_LABEL[g.cls]}
+                  {g.density != null ? ` · ${g.density} g/cm³` : ''}
                 </div>
               </div>
-              <div className="row-value" style={{ fontSize: 15 }}>
-                {g.mech.Rm} MPa
+              <div className="grade-row-value">
+                {g.mech.Rm}
+                <small>MPa</small>
               </div>
             </div>
           );
@@ -126,40 +122,54 @@ export default function PipeStd5310({
             header={
               <>
                 <h2 className="section-title">
-                  {active.name} · {active.code}
+                  {active.name}
+                  <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-tertiary)', marginLeft: 8 }}>
+                    {active.code}
+                  </span>
                 </h2>
                 <span className="section-count">{CLS_LABEL[active.cls]}</span>
               </>
             }
+            itemsTitle={
+              <h3 className="section-title" style={{ fontSize: 13 }}>
+                力学性能 · 交货状态室温（表8）
+              </h3>
+            }
             items={[
               ...(active.density != null
-                ? [{ label: '密度（表3）', value: `${active.density} g/cm³` }]
+                ? [{ label: '密度（表3）', value: `${active.density} g/cm³`, full: true }]
                 : []),
-              {
-                label: '抗拉强度 Rm',
-                value: `${active.mech.Rm} MPa`,
-              },
-              {
-                label: '屈服强度 ReL/Rp0.2',
-                value: `${active.mech.ReL} MPa`,
-              },
-              {
-                label: '伸长率 A（纵/横）',
-                value: `${active.mech.AL}${active.mech.AT != null ? ` / ${active.mech.AT}` : ''} %`,
-              },
-              {
-                label: '冲击 KV2（纵/横）',
-                value: `${active.mech.KVL}${active.mech.KVT != null ? ` / ${active.mech.KVT}` : ''} J`,
-              },
-              ...(active.mech.HBW != null ? [{ label: '布氏硬度 HBW', value: active.mech.HBW }] : []),
-              ...(active.mech.HV != null ? [{ label: '维氏硬度 HV', value: active.mech.HV }] : []),
-              ...(active.mech.HRC != null ? [{ label: '洛氏硬度', value: active.mech.HRC }] : []),
+              { label: '抗拉强度 Rm / MPa', value: active.mech.Rm, full: true },
+              { label: '屈服强度 ReL/Rp0.2 / MPa', value: active.mech.ReL, full: true },
+              { label: '断后伸长率 A — 纵向 / %', value: active.mech.AL, full: true },
+              ...(active.mech.AT != null
+                ? [{ label: '断后伸长率 A — 横向 / %', value: active.mech.AT, full: true }]
+                : []),
+              { label: '冲击吸收能量 KV2 — 纵向 / J', value: active.mech.KVL, full: true },
+              ...(active.mech.KVT != null
+                ? [{ label: '冲击吸收能量 KV2 — 横向 / J', value: active.mech.KVT, full: true }]
+                : []),
+              ...(active.mech.HBW != null
+                ? [{ label: '布氏硬度 HBW', value: active.mech.HBW, full: true }]
+                : []),
+              ...(active.mech.HV != null
+                ? [{ label: '维氏硬度 HV', value: active.mech.HV, full: true }]
+                : []),
+              ...(active.mech.HRC != null
+                ? [{ label: '硬度 HRC/HRBW', value: active.mech.HRC, full: true }]
+                : []),
             ]}
             mark={
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div className="mark">
-                  <span>热处理制度（表7）</span>
-                  <span>{active.heat}</span>
+                <div>
+                  <div className="section-head" style={{ padding: '2px 0 6px' }}>
+                    <h3 className="section-title" style={{ fontSize: 13 }}>
+                      热处理制度（表7）
+                    </h3>
+                  </div>
+                  <div className="mark">
+                    <span style={{ whiteSpace: 'normal' }}>{active.heat}</span>
+                  </div>
                 </div>
               </div>
             }
@@ -222,10 +232,10 @@ export default function PipeStd5310({
                   <table className="spec-table">
                     <thead>
                       <tr>
-                        <th>制造方式</th>
-                        <th>钢管尺寸</th>
-                        <th className="num">普通级</th>
-                        <th className="num">高级</th>
+                        <th style={{ width: '20%' }}>制造方式</th>
+                        <th style={{ width: '38%' }}>钢管尺寸</th>
+                        <th className="num" style={{ width: '27%' }}>普通级</th>
+                        <th className="num" style={{ width: '15%' }}>高级</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -252,10 +262,10 @@ export default function PipeStd5310({
                 <table className="spec-table">
                   <thead>
                     <tr>
-                      <th>制造方式</th>
-                      <th>最小壁厚范围</th>
-                      <th className="num">普通级</th>
-                      <th className="num">高级</th>
+                      <th style={{ width: '26%' }}>制造方式</th>
+                      <th style={{ width: '34%' }}>最小壁厚范围</th>
+                      <th className="num" style={{ width: '20%' }}>普通级</th>
+                      <th className="num" style={{ width: '20%' }}>高级</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -276,7 +286,7 @@ export default function PipeStd5310({
                 <table className="spec-table">
                   <thead>
                     <tr>
-                      <th>钢类</th>
+                      <th style={{ width: '26%' }}>钢类</th>
                       <th className="num">Cu</th>
                       <th className="num">Cr</th>
                       <th className="num">Ni</th>
@@ -308,10 +318,10 @@ export default function PipeStd5310({
                   <table className="spec-table">
                     <thead>
                       <tr>
-                        <th>元素</th>
-                        <th>熔炼上限值</th>
-                        <th className="num">上偏差</th>
-                        <th className="num">下偏差</th>
+                        <th style={{ width: '18%' }}>元素</th>
+                        <th style={{ width: '42%' }}>熔炼上限值</th>
+                        <th className="num" style={{ width: '20%' }}>上偏差</th>
+                        <th className="num" style={{ width: '20%' }}>下偏差</th>
                       </tr>
                     </thead>
                     <tbody>

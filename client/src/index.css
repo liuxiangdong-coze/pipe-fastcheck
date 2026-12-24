@@ -108,7 +108,7 @@ body {
 /* 胶囊 Tab */
 .capsule-tabs {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   overflow-x: auto;
   padding: 2px 2px 8px;
   scrollbar-width: none;
@@ -120,12 +120,12 @@ body {
 
 .capsule-tab {
   flex-shrink: 0;
-  padding: 8px 16px;
+  padding: 7px 13px;
   border: 1px solid var(--border);
   background: var(--card);
   color: var(--text-secondary);
   border-radius: 999px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -193,6 +193,25 @@ body {
 
 .lv-item.full {
   grid-column: 1 / -1;
+}
+
+/* 占满整行的条目：标签与数值两端对齐，强化“每项一行”的可读性 */
+.lv-item.full .lv-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+  white-space: normal;
+}
+
+.lv-item.full .lv-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  text-align: right;
+  flex-shrink: 0;
+  max-width: 55%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .lv-label {
@@ -280,6 +299,70 @@ body {
   font-size: 13px;
   color: var(--text-tertiary);
   margin-top: 2px;
+}
+
+/* 钢号速查列表行：左侧弹性收缩 + 右侧固定，杜绝溢出 */
+.grade-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  border-bottom: 1px solid #f2f4f8;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.grade-row:last-child {
+  border-bottom: none;
+}
+
+.grade-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.grade-row-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.grade-row-sub {
+  font-size: 12.5px;
+  color: var(--text-tertiary);
+  margin-top: 3px;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.grade-row-sub .code {
+  font-family: var(--mono);
+  color: var(--text-secondary);
+}
+
+.grade-row-value {
+  flex-shrink: 0;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: var(--mono);
+  color: var(--primary);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.grade-row-value small {
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-tertiary);
+  margin-left: 2px;
 }
 
 /* 首页搜索框 */
@@ -704,6 +787,7 @@ body {
   border-collapse: collapse;
   font-size: 13px;
   line-height: 1.5;
+  table-layout: fixed;
 }
 
 .spec-table th,
@@ -712,13 +796,14 @@ body {
   padding: 7px 8px;
   border-bottom: 1px solid var(--border);
   vertical-align: top;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .spec-table th {
   font-weight: 700;
   color: var(--text);
   background: var(--primary-bg);
-  white-space: nowrap;
 }
 
 .spec-table td {
@@ -739,6 +824,8 @@ body {
 .spec-scroll {
   max-height: 320px;
   overflow-y: auto;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border: 1px solid var(--border);
   border-radius: 10px;
 }
@@ -832,7 +919,7 @@ body {
   margin: 12px 0 6px;
   font-size: 14px;
   font-weight: 700;
-  color: var(--text-primary);
+  color: var(--text);
 }
 
 .about-list {
