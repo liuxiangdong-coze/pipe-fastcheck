@@ -122,21 +122,27 @@ export default function Home() {
       });
     }
 
-    // 管件（弯头/三通）：dn / odA / odB 匹配
+    // 管件（弯头/三通）：dn / odA / odB 匹配，弯头、三通各自分流
     const fitHits = db.fittings.filter(
       (f) => f.dn === n || f.odA === n || f.odB === n,
     );
     if (fitHits.length) {
-      groups.push({
-        key: 'fitting',
-        title: '弯头 / 三通 (GB/T 12459)',
-        items: fitHits.map((f) => ({
-          label: `DN ${f.dn}`,
-          sub: `90LR ${f.a90LR ?? '—'} · 45LR ${f.b45LR ?? '—'} · 三通 C ${f.teeC ?? '—'}`,
-          value: `DN ${f.dn}`,
+      const items: MatchGroup['items'] = [];
+      for (const f of fitHits) {
+        items.push({
+          label: `弯头 DN ${f.dn}`,
+          sub: `90LR ${f.a90LR ?? '—'} · 90SR ${f.a90SR ?? '—'} · 45LR ${f.b45LR ?? '—'}`,
+          value: '弯头',
           to: `/elbow/gb12459?dn=${f.dn}`,
-        })),
-      });
+        });
+        items.push({
+          label: `三通 DN ${f.dn}`,
+          sub: `中心至端面 C ${f.teeC ?? '—'} mm`,
+          value: '三通',
+          to: `/tee/gb12459?dn=${f.dn}`,
+        });
+      }
+      groups.push({ key: 'fitting', title: '管件 (GB/T 12459 · 弯头/三通)', items });
     }
 
     // 异径管：big / small 匹配

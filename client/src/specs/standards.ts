@@ -19,7 +19,7 @@ export const PIPE_STANDARDS: StandardItem[] = [
     name: 'GB/T 8163',
     full: 'GB/T 8163—2018 输送流体用无缝钢管',
     desc: '碳素钢 / 优质碳素结构钢，输送流体用无缝钢管（20 钢最常见）',
-    coverage: 'DN6 ~ DN1000 · A/B 系列外径',
+    coverage: 'DN15 ~ DN1000 · A/B 系列外径',
     status: '已收录',
   },
   {
@@ -55,7 +55,7 @@ export const FITTING_STANDARDS: StandardItem[] = [
     name: 'GB/T 12459',
     full: 'GB/T 12459 钢制对焊管件 类型与参数',
     desc: '对焊 90°/45° 弯头、等径三通、同心异径管（Ⅰ、Ⅱ 系列）',
-    coverage: 'DN15 ~ DN1200',
+    coverage: 'DN15 ~ DN1000',
     status: '已收录',
   },
   {

@@ -211,7 +211,7 @@ function buildMark(rec: SpecRecord, filters: Record<string, string>): MarkLine[]
     for (const g of gaskets) {
       lines.push({
         label: g.code,
-        value: `${g.code.replace(/^HG\/T /, '')} ${seal} ${rec.dn}-${pn.replace('PN', '')} · ${g.name}`,
+        value: `${seal} ${rec.dn}-${pn.replace('PN', '')} · ${g.name}`,
       });
     }
   }
