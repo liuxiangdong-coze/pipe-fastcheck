@@ -71,39 +71,38 @@ export default function SpecView({ category, onBack }: Props) {
         </p>
       ) : null}
 
-      {group.filters.map((f) =>
-        f.mode === 'chips' ? (
-          <div key={f.key} className="chips-row" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
-            <span className="chips-title" style={{ fontSize: 12, color: 'var(--text-secondary)', alignSelf: 'center' }}>
-              {f.label}：
-            </span>
-            {f.options.map((o) => (
-              <button
-                key={o.value}
-                className={`chips-tab ${filters[f.key] === o.value ? 'active' : ''}`}
-                onClick={() => setFilter(f.key, o.value)}
-                style={{
-                  padding: '5px 12px',
-                  borderRadius: 999,
-                  border: '1px solid var(--border)',
-                  background: filters[f.key] === o.value ? 'var(--primary)' : '#fff',
-                  color: filters[f.key] === o.value ? '#fff' : 'var(--text-secondary)',
-                  fontSize: 13,
-                }}
-              >
-                {o.label}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <CapsuleTabs
-            key={f.key}
-            options={f.options}
-            value={filters[f.key] ?? ''}
-            onChange={(v) => setFilter(f.key, v)}
-          />
-        ),
-      )}
+      {group.filters.map((f) => (
+        <div key={f.key} className="filter-block">
+          <div className="filter-label">{f.label}</div>
+          {f.mode === 'chips' ? (
+            <div className="chips-row" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              {f.options.map((o) => (
+                <button
+                  key={o.value}
+                  className={`chips-tab ${filters[f.key] === o.value ? 'active' : ''}`}
+                  onClick={() => setFilter(f.key, o.value)}
+                  style={{
+                    padding: '5px 12px',
+                    borderRadius: 999,
+                    border: '1px solid var(--border)',
+                    background: filters[f.key] === o.value ? 'var(--primary)' : '#fff',
+                    color: filters[f.key] === o.value ? '#fff' : 'var(--text-secondary)',
+                    fontSize: 13,
+                  }}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <CapsuleTabs
+              options={f.options}
+              value={filters[f.key] ?? ''}
+              onChange={(v) => setFilter(f.key, v)}
+            />
+          )}
+        </div>
+      ))}
 
       <div className="card" style={{ marginTop: 4 }}>
         <div className="section-head">
@@ -153,7 +152,9 @@ export default function SpecView({ category, onBack }: Props) {
         )}
         {records.length === 0 ? (
           <div className="empty-tip" style={{ padding: '8px 0' }}>
-            当前筛选条件下暂无数据
+            {filters.type && !['PL', 'SO', 'WN', 'BL'].includes(filters.type)
+              ? `无对应标准数据（${filters.type} 型式暂未收录，数据整理中）`
+              : '无对应标准数据（该型式在该压力等级下标准未列，表内以「-」表示）'}
           </div>
         ) : null}
       </div>

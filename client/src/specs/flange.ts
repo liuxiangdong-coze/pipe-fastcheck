@@ -20,11 +20,20 @@ export const SEAL_OPTIONS = [
   { value: 'G', label: 'G 槽面' },
 ];
 
-/** 型式：PL / SO / WN / BL（HG/T 20592 钢制管法兰常用连接型式） */
+/**
+ * 法兰型式（HG/T 20592—2009 全 9 种）
+ * 当前已收录数据：PL / SO / WN / BL 四种（见 buildRecords 与数据源 CSV）；
+ * IF/TH/SW/PJ-SE/PJ-PR 暂未收录 → 选择时显示「无对应标准数据」提示，待数据补充。
+ */
 export const TYPE_OPTIONS = [
   { value: 'PL', label: 'PL 板式平焊' },
   { value: 'SO', label: 'SO 带颈平焊' },
   { value: 'WN', label: 'WN 带颈对焊' },
+  { value: 'IF', label: 'IF 整体法兰' },
+  { value: 'TH', label: 'TH 承插焊' },
+  { value: 'SW', label: 'SW 螺纹法兰' },
+  { value: 'PJ/SE', label: 'PJ/SE 对焊环松套' },
+  { value: 'PJ/PR', label: 'PJ/PR 平焊环松套' },
   { value: 'BL', label: 'BL 法兰盖(盲板)' },
 ];
 
@@ -33,6 +42,11 @@ export const TYPE_NAMES: Record<string, string> = {
   PL: '板式平焊法兰 PL',
   SO: '带颈平焊法兰 SO',
   WN: '带颈对焊法兰 WN',
+  IF: '整体法兰 IF',
+  TH: '承插焊法兰 TH',
+  SW: '螺纹法兰 SW',
+  'PJ/SE': '对焊环松套法兰 PJ/SE',
+  'PJ/PR': '平焊环松套法兰 PJ/PR',
   BL: '法兰盖 BL',
 };
 
@@ -118,17 +132,64 @@ const columns: ColumnDef[] = [
   },
 ];
 
+/**
+ * 可选标准密封垫（HG/T 20592 配套垫片标准，按密封面选型）
+ * 代号规则：{标准号} {密封面} {DN}-{PN}，如 HG/T 20606 RF 100-16
+ */
+const GASKET_OPTIONS: Record<string, { code: string; name: string }[]> = {
+  RF: [
+    { code: 'HG/T 20606', name: '非金属平垫片' },
+    { code: 'HG/T 20608', name: '柔性石墨复合垫片' },
+    { code: 'HG/T 20609', name: '金属包覆垫片' },
+    { code: 'HG/T 20610', name: '缠绕式垫片' },
+    { code: 'HG/T 20611', name: '齿形组合垫片' },
+  ],
+  FF: [
+    { code: 'HG/T 20606', name: '非金属平垫片（全平面）' },
+    { code: 'HG/T 20608', name: '柔性石墨复合垫片' },
+  ],
+  FM: [
+    { code: 'HG/T 20606', name: '非金属平垫片（凹凸面）' },
+    { code: 'HG/T 20610', name: '缠绕式垫片' },
+  ],
+  M: [
+    { code: 'HG/T 20606', name: '非金属平垫片（凹凸面）' },
+    { code: 'HG/T 20610', name: '缠绕式垫片' },
+  ],
+  T: [
+    { code: 'HG/T 20606', name: '非金属平垫片（榫槽面）' },
+    { code: 'HG/T 20610', name: '缠绕式垫片' },
+  ],
+  G: [
+    { code: 'HG/T 20606', name: '非金属平垫片（榫槽面）' },
+    { code: 'HG/T 20610', name: '缠绕式垫片' },
+  ],
+  RJ: [{ code: 'HG/T 20612', name: '金属环形垫片' }],
+};
+
 function buildMark(rec: SpecRecord, filters: Record<string, string>): MarkLine[] {
   const pn = filters.pn ?? 'PN16';
   const seal = filters.seal ?? 'RF';
   const type = filters.type ?? rec.dims?.type ?? 'PL';
   const item = { dn: Number(rec.dn) } as FlangeItem;
-  return [
+  const lines: MarkLine[] = [
     { label: '单位', value: 'mm' },
     { label: '型式 · 密封面', value: `${type} · ${seal}` },
     { label: 'A 系列', value: flangeMark(item, pn, 'A', type, seal) },
     { label: 'B 系列', value: flangeMark(item, pn, 'B', type, seal) },
   ];
+  // 可选标准密封垫（置于法兰代号下方）
+  const gaskets = GASKET_OPTIONS[seal] ?? [];
+  if (gaskets.length) {
+    lines.push({ label: '可选密封垫', value: `按密封面 ${seal} 选型` });
+    for (const g of gaskets) {
+      lines.push({
+        label: g.code,
+        value: `${g.code.replace(/^HG\/T /, '')} ${seal} ${rec.dn}-${pn.replace('PN', '')} · ${g.name}`,
+      });
+    }
+  }
+  return lines;
 }
 
 /** CAD 实体导出：按当前记录与筛选（型式/PN/密封面）生成法兰实体脚本（BL 法兰盖无内径，不导出） */
@@ -155,19 +216,19 @@ function buildCad(
 
 const group: SpecGroup = {
   id: 'flange',
-  name: '法兰（HG/T 20592 常用型式）',
+  name: '法兰（HG/T 20592 PN 系列）',
   standard: 'HG/T 20592—2009 · 钢制管法兰（PN 系列）',
   listMode: 'grid',
   filters: [
-    { key: 'type', label: '型式', options: TYPE_OPTIONS, default: 'PL' },
-    { key: 'pn', label: '公称压力', options: PN_ORDER.map((p) => ({ value: p, label: p })), default: 'PN16' },
-    { key: 'seal', label: '密封面形式', options: SEAL_OPTIONS, default: 'RF' },
+    { key: 'type', label: '法兰类型', options: TYPE_OPTIONS, default: 'PL' },
+    { key: 'pn', label: '压力等级', options: PN_ORDER.map((p) => ({ value: p, label: p })), default: 'PN16' },
+    { key: 'seal', label: '密封形式', options: SEAL_OPTIONS, default: 'RF' },
   ],
   columns,
   records: buildRecords(),
   buildMark,
   buildCad,
-  note: '标记规则：{type} {dn}-{pn} {密封面}；B 系列钢管须在 DN 后加 (B)，如 PL 100(B)-16 RF。密封面为同一法兰实体的变体维度（连接尺寸不变）：RF/FF 全行收录（FF 参考突面尺寸），FM/M、T/G 及 RJ 等按 HG/T 20592 附录尺寸要素实际收录的行提供，选择该密封面时型号表达自动切换（如 SO 100-16 FM）。当前收录常用型式：PL 板式平焊（PN2.5~PN40）、SO 带颈平焊（PN6~PN40）、WN 带颈对焊（PN10~PN160）、BL 法兰盖（PN2.5~PN160）。理论重量 W 优先取自 HG/T 20592 标准附表（kg），个别缺省按型式近似公式计算供参考。',
+  note: '标记规则：{type} {dn}-{pn} {密封面}；B 系列钢管须在 DN 后加 (B)，如 PL 100(B)-16 RF。法兰类型按 HG/T 20592 共 9 种（PL/SO/WN/IF/TH/SW/PJ-SE/PJ-PR/BL），当前已收录数据：PL（PN2.5~PN40）、SO（PN6~PN40）、WN（PN10~PN160）、BL（PN2.5~PN160）；IF/TH/SW/PJ-SE/PJ-PR 选择时提示「无对应标准数据」，待数据补充。密封面为同一法兰实体的变体维度（连接尺寸不变）：RF/FF 全行收录（FF 参考突面尺寸），FM/M、T/G 及 RJ 等按 HG/T 20592 附录尺寸要素实际收录的行提供，选择该密封面时型号表达自动切换（如 SO 100-16 FM）。可选密封垫按密封面给出 HG/T 20592 配套垫片标准（HG/T 20606~20612）的代号，工程选型以设计文件为准。理论重量 W 优先取自 HG/T 20592 标准附表（kg），个别缺省按型式近似公式计算供参考。',
 };
 
 export const flangeCategory: SpecCategory = {
@@ -176,3 +237,34 @@ export const flangeCategory: SpecCategory = {
   desc: 'HG/T 20592 钢制管法兰（PN 系列）',
   groups: [group],
 };
+
+/**
+ * 法兰在用标准系列（标准选择层）
+ * 结构：法兰 → 标准选择 → 对应标准系列页面（/flange/{id}）
+ */
+export const FLANGE_STANDARDS = [
+  {
+    id: 'hg',
+    name: 'HG',
+    full: 'HG/T 20592—2009',
+    desc: '钢制管法兰（PN 系列 · 欧洲体系）',
+    coverage: 'PN2.5 ~ PN160',
+    status: '已收录',
+  },
+  {
+    id: 'gb',
+    name: 'GB',
+    full: 'GB/T 9112—2010',
+    desc: '钢制管法兰 类型与参数（GB 系列）',
+    coverage: 'PN 系列',
+    status: '数据整理中',
+  },
+  {
+    id: 'class',
+    name: 'CLASS',
+    full: 'Class 系列 · 美洲体系',
+    desc: '150# / 300# / 600# / 900# / 1500# / 2500#',
+    coverage: 'Class 压力等级',
+    status: '数据整理中',
+  },
+];

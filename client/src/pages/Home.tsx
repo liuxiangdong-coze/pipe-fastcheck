@@ -70,7 +70,7 @@ export default function Home() {
       {
         key: 'flange',
         name: '法兰',
-        standard: 'HG/T 20592\nPL/SO/WN/BL 常用型式',
+        standard: 'HG / GB / CLASS\n选择标准系列',
         count: flangeCount,
         icon: <IconFlange />,
         to: '/flange',
@@ -99,7 +99,7 @@ export default function Home() {
           label: `${pn} · ${type} · DN ${it.dn}`,
           sub: `D ${fmt(it.D)} · C ${fmt(it.C)} (mm)`,
           value: '法兰',
-          to: `/flange?pn=${encodeURIComponent(pn)}&dn=${it.dn}&type=${type}`,
+          to: `/flange/hg?pn=${encodeURIComponent(pn)}&dn=${it.dn}&type=${type}`,
         });
       }
     }

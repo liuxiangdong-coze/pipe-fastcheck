@@ -90,6 +90,21 @@ body {
   line-height: 1.4;
 }
 
+/* 筛选维度标题块（如 法兰类型 / 压力等级 / 密封形式） */
+.filter-block {
+  margin-bottom: 6px;
+}
+.filter-block:last-of-type {
+  margin-bottom: 8px;
+}
+.filter-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  margin: 6px 2px 4px;
+  letter-spacing: 0.5px;
+}
+
 /* 胶囊 Tab */
 .capsule-tabs {
   display: flex;
@@ -491,6 +506,74 @@ body {
   color: var(--text-secondary);
   margin-top: 10px;
   padding: 0 4px;
+}
+
+/* 法兰标准选择层 */
+.std-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 4px;
+}
+.std-card {
+  padding: 18px 16px;
+  cursor: pointer;
+}
+.std-card:active {
+  background: var(--primary-bg);
+  transform: scale(0.99);
+}
+.std-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.std-name {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--primary);
+  font-family: var(--mono);
+  letter-spacing: 1px;
+}
+.std-badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.std-badge.ok {
+  color: #fff;
+  background: var(--primary);
+}
+.std-badge.pending {
+  color: #92400e;
+  background: #fef3c7;
+}
+.std-full {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+.std-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+  line-height: 1.5;
+}
+.std-coverage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+  font-size: 13px;
+  color: var(--text-tertiary);
+}
+.std-arrow {
+  font-size: 18px;
+  color: var(--primary);
 }
 
 /* 首页标题区 */
