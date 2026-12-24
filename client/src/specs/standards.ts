@@ -41,10 +41,10 @@ export const PIPE_STANDARDS: StandardItem[] = [
   {
     id: 'gb5310',
     name: 'GB/T 5310',
-    full: 'GB/T 5310—2017 高压锅炉用无缝钢管',
-    desc: '高压锅炉过热器、水冷壁、省煤器等用无缝钢管',
-    coverage: '数据整理中',
-    status: '数据整理中',
+    full: 'GB/T 5310—2023 高压锅炉用无缝钢管',
+    desc: '高压锅炉过热器、水冷壁、省煤器等用无缝钢管（25 个牌号）',
+    coverage: '25 牌号成分 · 热处理 · 力学性能 · 密度',
+    status: '已收录',
   },
 ];
 
