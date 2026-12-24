@@ -437,9 +437,9 @@ const group: SpecGroup = {
   standard: 'HG/T 20592—2009 · 钢制管法兰（PN 系列）',
   listMode: 'grid',
   filters: [
-    { key: 'type', label: '法兰类型', options: TYPE_OPTIONS, default: 'PL' },
-    { key: 'pn', label: '压力等级', options: PN_ORDER.map((p) => ({ value: p, label: p })), default: 'PN16' },
-    { key: 'seal', label: '密封形式', options: SEAL_OPTIONS, default: 'RF' },
+    { key: 'type', label: '法兰类型', options: TYPE_OPTIONS, default: 'PL', mode: 'chips' },
+    { key: 'pn', label: '压力等级', options: PN_ORDER.map((p) => ({ value: p, label: p })), default: 'PN16', mode: 'chips' },
+    { key: 'seal', label: '密封形式', options: SEAL_OPTIONS, default: 'RF', mode: 'chips' },
   ],
   columns,
   records: buildRecords(),
