@@ -105,6 +105,18 @@ export interface GbFlangeItem {
   // —— 突面（RF）密封面 ——
   d?: number; // 突面直径
   f1?: number; // 突面高度
+  // —— 密封面专属尺寸（GB/T 9124.1 表6/表7；仅当数据源有值时收录）——
+  f2?: number; // FM/M 凹凸面凸台高度 / 凹面深度（表6）
+  f3?: number; // FM/M 凹凸面凸台高度 / 凹面深度（表6）
+  gW?: number; // T/G 榫槽面宽度（表6，JSON 列 W）
+  gX?: number; // T/G 榫槽面 X（表6）
+  gY?: number; // T/G 榫槽面 Y（表6）
+  gZ?: number; // T/G 榫槽面 Z（表6）
+  rjD?: number; // RJ 环连接面环槽节圆直径（表7，列 J）
+  rjP?: number; // RJ 环连接面环槽深度（表7，列 P）
+  rjE?: number; // RJ 环连接面环槽宽度（表7，列 E）
+  rjF?: number; // RJ 环连接面环槽底部宽度（表7，列 F）
+  rjR?: number; // RJ 环连接面环槽底圆角半径（表7，列 Rmax）
   // —— 带颈型式（WN/SW）——
   H?: number; // 法兰高度
   N?: number; // 法兰颈大端外径（SW）

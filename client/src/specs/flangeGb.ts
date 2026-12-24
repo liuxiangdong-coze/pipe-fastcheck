@@ -45,8 +45,9 @@ export const GB_PN_ALL = [
 
 /** 密封面形式（GB/T 9124.1 PN 系列欧洲体系）
  * 已收录尺寸：RF 突面（d/f1）、FF 全平面（公共尺寸）；
- * FM/M 凹凸面、T/G 榫槽面、RJ 环连接面的专属尺寸（f2/f3/gX/gY/gZ/rjD/rjP）待数据补充，
- * 当前选择后仍可查公共尺寸（外径/螺栓/厚度），详情内会提示专属尺寸待补充。 */
+ * FM/M 凹凸面（f2/f3）、T/G 榫槽面（gW/gX/gY/gZ）、RJ 环连接面（rjD/rjP/rjE/rjF/rjR）
+ * 尺寸数据按 GB/T 9124.1—2019 表6/表7 录入，随数据行提供（表6 覆盖 DN10~DN2000，
+ * 表7 环连接面覆盖 PN63~PN400 的 DN15~DN250）。 */
 export const GB_SEAL_OPTIONS = [
   { value: 'RF', label: 'RF 突面' },
   { value: 'FF', label: 'FF 全平面' },
@@ -56,15 +57,6 @@ export const GB_SEAL_OPTIONS = [
   { value: 'G', label: 'G 槽面' },
   { value: 'RJ', label: 'RJ 环连接面' },
 ];
-
-/** 尺寸要素尚未收录的密封面（选择后详情内提示） */
-const GB_SEAL_PENDING: Record<string, string> = {
-  FM: '凹面 f2、凸台高度 f3 待补充',
-  M: '凸面 f2、凸台高度 f3 待补充',
-  T: '榫面 gW/gX/gY/gZ 待补充',
-  G: '槽面 gW/gX/gY/gZ 待补充',
-  RJ: '环槽 rjD/rjP 待补充',
-};
 
 /** 可选密封垫（GB/T 9124.1 PN 系列配套，与 HG 体系一致；工程选型以设计文件为准） */
 const GB_GASKET: Record<string, { code: string; name: string; note: string }[]> = {
@@ -121,12 +113,41 @@ function markLines(rec: SpecRecord, seal: string): MarkLine[] {
   const t = rec.dims?.type ?? '';
   const lines: MarkLine[] = [];
   if (seal) lines.push({ label: '型式 · 密封面', value: `${t} · ${seal}` });
-  if (seal && GB_SEAL_PENDING[seal]) {
-    lines.push({ label: '尺寸提示', value: '——', note: `${seal} 密封面的${GB_SEAL_PENDING[seal]}，当前仅公共尺寸可用，工程选型以设计文件为准` });
-  }
   const add = (label: string, value: unknown, mm = true) => {
     if (value != null) lines.push({ label, value: mm ? `${fmt(value as number)} mm` : String(value) });
   };
+  // —— 密封面专属尺寸（GB/T 9124.1 表6/表7）——
+  switch (seal) {
+    case 'FM':
+    case 'M':
+      add('凹面/凸面深度 f2', v.f2);
+      add('凹凸面凸台高度 f3', v.f3);
+      break;
+    case 'T':
+      add('榫面宽度 gW', v.gW);
+      add('榫面 gX', v.gX);
+      add('榫面 gY', v.gY);
+      add('榫面 gZ', v.gZ);
+      break;
+    case 'G':
+      add('槽面宽度 gW', v.gW);
+      add('槽面 gX', v.gX);
+      add('槽面 gY', v.gY);
+      add('槽面 gZ', v.gZ);
+      break;
+    case 'RJ':
+      add('环槽节圆直径 rjD', v.rjD);
+      add('环槽深度 rjP', v.rjP);
+      add('环槽宽度 rjE', v.rjE);
+      add('环槽底部宽度 rjF', v.rjF);
+      add('环槽底圆角半径 rjR', v.rjR);
+      break;
+    default:
+      break;
+  }
+  if (seal && ['FM', 'M', 'T', 'G', 'RJ'].includes(seal) && v.gW == null && v.rjD == null && v.f2 == null) {
+    lines.push({ label: '尺寸提示', value: '——', note: `该口径 ${seal} 密封面无表6/表7 专属数据，当前仅公共尺寸可用，工程选型以设计文件为准` });
+  }
   switch (t) {
     case 'WN':
       add('法兰高度 H', v.H);
@@ -201,6 +222,17 @@ function buildRecords(): SpecRecord[] {
           C: it.C,
           d: it.d ?? null,
           f1: it.f1 ?? null,
+          f2: it.f2 ?? null,
+          f3: it.f3 ?? null,
+          gW: it.gW ?? null,
+          gX: it.gX ?? null,
+          gY: it.gY ?? null,
+          gZ: it.gZ ?? null,
+          rjD: it.rjD ?? null,
+          rjP: it.rjP ?? null,
+          rjE: it.rjE ?? null,
+          rjF: it.rjF ?? null,
+          rjR: it.rjR ?? null,
           H: it.H ?? null,
           N: it.N ?? null,
           N1: it.N1 ?? null,
