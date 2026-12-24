@@ -178,10 +178,13 @@ export default function SpecView({ category, onBack }: Props) {
           mark={
             group.buildMark ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                {group.buildMark(current, filters).map((m) => (
-                  <div className="mark" key={m.label}>
-                    <span>{m.label}</span>
-                    <span>{m.value}</span>
+                {group.buildMark(current, filters).map((m, mi) => (
+                  <div className="mark" key={`${m.label}-${mi}`}>
+                    <div className="mark-row">
+                      <span>{m.label}</span>
+                      <span>{m.value}</span>
+                    </div>
+                    {m.note ? <div className="mark-note">{m.note}</div> : null}
                   </div>
                 ))}
               </div>

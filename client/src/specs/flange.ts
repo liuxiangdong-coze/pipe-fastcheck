@@ -197,6 +197,16 @@ const GASKET_PN_RANGE: Record<string, [number, number]> = {
   'HG/T 20611': [16, 160],
 };
 
+/** 垫片标记规则（每个垫片代号下方一栏说明，来源：各标准原文标记条款） */
+const GASKET_MARK_NOTES: Record<string, string> = {
+  'HG/T 20606': '标记：型式(FF全平面/RF突面/RF-E突面包边/MFM凹凸面/TG榫槽面)+DN-PN+材料(如XB450、NAS、RPTFE、RSB)，RF带包边写成 材料/304；PN2.5~63',
+  'HG/T 20607': '标记：型式(A剖切/B机加工/C折包)+(芯材)+DN-PN，仅适用突面；PN6~40',
+  'HG/T 20609': '标记：DN-PN+包覆金属/填充(如304/XB450)，仅适用突面；PN25~100',
+  'HG/T 20610': '标记：型式(A基本/B带内环/C带对中环/D带内环对中环)+DN-PN+4位材料代号(对中环/金属带/填料/内环，无环=0)，如 D100-40 1222；PN16~160',
+  'HG/T 20611': '标记：型式(A基本/B整体对中环/C活动对中环)+DN-PN+齿形环材/覆盖层(活动对中环为碳钢时省略)，如 C100-40 304/FG；PN16~160',
+  'HG/T 20612': '标记：DN-PN+金属环垫（八角/椭圆型式与材料代号以 HG/T 20612 标准正文为准）',
+};
+
 /**
  * 垫片材料代号对照表（按标准，来源：HG/T 20606/20607/20609/20610/20611 标准原文）
  * 20610 缠绕垫为 4 位代号：{对中环}{金属带}{填料}{内环}，无环用 0 —— 见 buildGasketMark 注释
@@ -386,18 +396,9 @@ function buildMark(rec: SpecRecord, filters: Record<string, string>): MarkLine[]
         lines.push({
           label: g.code,
           value: `${gasketMark(g.code, seal, Number(rec.dn), pn.replace('PN', ''))} · ${g.name}`,
+          note: GASKET_MARK_NOTES[g.code] ?? '',
         });
       }
-      lines.push({
-        label: '密封垫标记',
-        value: [
-          '20606: 型式 FF/RF/RF-E/MFM/TG + 材料缩写(XB450/NAS/RPTFE/RSB等)，适用 PN2.5~63',
-          '20607: 型式 A剖切/B机加工/C折包 + (芯材)，适用 PN6~40',
-          '20609: DN-PN + 包覆金属/填充材料，适用 PN25~100',
-          '20610: 型式 A/B/C/D + 4位材料代号(对中环/金属带/填料/内环, 无环=0)，适用 PN16~160',
-          '20611: 型式 A/B/C + 环材料/覆盖层(对中环碳钢省略)，适用 PN16~160',
-        ].join('；'),
-      });
     } else {
       lines.push({
         label: '可选密封垫',

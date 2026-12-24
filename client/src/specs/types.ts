@@ -49,6 +49,8 @@ export interface SpecRecord {
 export interface MarkLine {
   label: string;
   value: string;
+  /** 该行下方的小字附注（如垫片标记规则说明） */
+  note?: string;
 }
 
 /** 行列表（listMode='rows'）单行展示内容 */

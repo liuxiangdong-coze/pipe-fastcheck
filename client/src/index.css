@@ -660,8 +660,23 @@ body {
   border-radius: 6px;
   padding: 8px 10px;
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.mark-row {
+  display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+.mark-note {
+  margin-top: 4px;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  line-height: 1.5;
 }
 
 /* 首页「关于数据」折叠区 */
