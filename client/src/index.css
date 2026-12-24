@@ -698,6 +698,83 @@ body {
   line-height: 1.5;
 }
 
+/* 预留资料表格（钢号速查储备数据） */
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.spec-table th,
+.spec-table td {
+  text-align: left;
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.spec-table th {
+  font-weight: 700;
+  color: var(--text);
+  background: var(--primary-bg);
+  white-space: nowrap;
+}
+
+.spec-table td {
+  color: var(--text-secondary);
+}
+
+.spec-table td.num,
+.spec-table th.num {
+  font-family: var(--mono);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.spec-table tr:last-child td {
+  border-bottom: none;
+}
+
+.spec-scroll {
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.spec-block + .spec-block {
+  margin-top: 18px;
+}
+
+.spec-block-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 6px;
+}
+
+.spec-clause {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.spec-clause li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.spec-clause li::before {
+  content: '·';
+  position: absolute;
+  left: 2px;
+  color: var(--text-tertiary);
+}
+
 /* 首页「关于数据」折叠区 */
 .about {
   margin-top: 22px;

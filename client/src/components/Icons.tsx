@@ -85,3 +85,12 @@ export function IconReducer(props: IconProps) {
     </Svg>
   );
 }
+
+/** 钢号：登记/标签牌样式 */
+export function IconGrade(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M9 3h6v4l3-3v17l-3-3v3H6v-4l-3 3V4l3 3z" />
+    </Svg>
+  );
+}

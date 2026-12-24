@@ -5,11 +5,24 @@ import CapsuleTabs from '@/components/CapsuleTabs';
 import DetailCard from '@/components/DetailCard';
 import { scrollToDetailCard } from '@/utils/scroll';
 import { PIPE_5310, CLS_LABEL, CHEM_LABELS, type Pipe5310Cls } from '@/specs/pipe5310';
+import {
+  T1_OUTER_WALL,
+  T2_MIN_WALL,
+  T5_RESIDUAL,
+  T6_PRODUCT_DEVIATION,
+  LEN_CLAUSES,
+  CURVE_CLAUSES,
+  WEIGHT_CLAUSES,
+} from '@/specs/pipe5310-reserve';
 
 interface Props {
   onBack: () => void;
   /** 标准全称 */
   standard?: string;
+  /** 头部标题（钢管模块进入为“钢管”，钢号速查进入为“钢号速查”） */
+  title?: string;
+  /** 是否显示底部储备资料区 */
+  showReserve?: boolean;
 }
 
 const CLS_OPTIONS = [
@@ -20,10 +33,16 @@ const CLS_OPTIONS = [
 ];
 
 /** GB/T 5310—2023 高压锅炉用无缝钢管 · 牌号速查（化学成分 / 热处理 / 力学性能 / 密度） */
-export default function PipeStd5310({ onBack, standard = 'GB/T 5310—2023 高压锅炉用无缝钢管' }: Props) {
+export default function PipeStd5310({
+  onBack,
+  standard = 'GB/T 5310—2023 高压锅炉用无缝钢管',
+  title = '钢管',
+  showReserve = true,
+}: Props) {
   const [cls, setCls] = useState<string>('all');
   const [kw, setKw] = useState('');
   const [activeNo, setActiveNo] = useState<number | null>(null);
+  const [reserveOpen, setReserveOpen] = useState(false);
 
   const list = useMemo(() => {
     const q = kw.trim().toLowerCase();
@@ -38,7 +57,7 @@ export default function PipeStd5310({ onBack, standard = 'GB/T 5310—2023 高�
 
   return (
     <Screen>
-      <PageHeader title="钢管" subtitle={standard} onBack={onBack} />
+      <PageHeader title={title} subtitle={standard} onBack={onBack} />
       <CapsuleTabs options={CLS_OPTIONS} value={cls} onChange={setCls} />
 
       <div className="card" style={{ marginTop: 4, padding: '8px 12px' }}>
@@ -177,6 +196,159 @@ export default function PipeStd5310({ onBack, standard = 'GB/T 5310—2023 高�
           点击上方牌号查看化学成分、热处理制度与力学性能
         </div>
       )}
+
+      {showReserve ? (
+        <div className="about" style={{ marginTop: 18 }}>
+          <button
+            type="button"
+            className="about-toggle"
+            onClick={() => setReserveOpen((v) => !v)}
+            aria-expanded={reserveOpen}
+          >
+            <span>储备资料</span>
+            <small>尺寸偏差 · 长度 · 弯曲度 · 残余元素 · 成品成分偏差</small>
+            <i className={`about-arrow${reserveOpen ? ' open' : ''}`}>›</i>
+          </button>
+          {reserveOpen ? (
+            <div className="about-body">
+              <p className="note" style={{ margin: '8px 0 14px' }}>
+                以下为 GB/T 5310—2023 技术条件摘要（表1 / 表2 / 表5 / 表6
+                及 6.2~6.4 条款），供订货与验收参考。
+              </p>
+
+              <div className="spec-block">
+                <h4 className="spec-block-title">表1 公称外径和公称壁厚允许偏差（mm）</h4>
+                <div className="spec-scroll">
+                  <table className="spec-table">
+                    <thead>
+                      <tr>
+                        <th>制造方式</th>
+                        <th>钢管尺寸</th>
+                        <th className="num">普通级</th>
+                        <th className="num">高级</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {T1_OUTER_WALL.map((r, i) => (
+                        <tr key={i}>
+                          <td>{r.make}</td>
+                          <td>{r.dim}</td>
+                          <td className="num">{r.normal}</td>
+                          <td className="num">{r.high}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <ul className="spec-clause">
+                  <li>D/S ≥ 20 的钢管，其外径允许偏差为 +1.75%D / 0。</li>
+                  <li>按最小壁厚交货时，壁厚允许偏差符合表2；按公称内径交货时，内径偏差：热扩 ±0.75%d、其余 ±1%d。</li>
+                  <li>合同中未注明偏差级别时，按普通级交货。</li>
+                </ul>
+              </div>
+
+              <div className="spec-block">
+                <h4 className="spec-block-title">表2 最小壁厚的允许偏差（mm）</h4>
+                <table className="spec-table">
+                  <thead>
+                    <tr>
+                      <th>制造方式</th>
+                      <th>最小壁厚范围</th>
+                      <th className="num">普通级</th>
+                      <th className="num">高级</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {T2_MIN_WALL.map((r, i) => (
+                      <tr key={i}>
+                        <td>{r.make}</td>
+                        <td>{r.range}</td>
+                        <td className="num">{r.normal}</td>
+                        <td className="num">{r.high}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="spec-block">
+                <h4 className="spec-block-title">表5 钢中残余元素含量（质量分数 %，不大于）</h4>
+                <table className="spec-table">
+                  <thead>
+                    <tr>
+                      <th>钢类</th>
+                      <th className="num">Cu</th>
+                      <th className="num">Cr</th>
+                      <th className="num">Ni</th>
+                      <th className="num">Mo</th>
+                      <th className="num">V</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {T5_RESIDUAL.map((r) => (
+                      <tr key={r.cls}>
+                        <td>{r.cls}</td>
+                        <td className="num">{r.Cu}</td>
+                        <td className="num">{r.Cr}</td>
+                        <td className="num">{r.Ni}</td>
+                        <td className="num">{r.Mo}</td>
+                        <td className="num">{r.V}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <ul className="spec-clause">
+                  <li>15Ni1MnMoNbCu 的 V 含量应不大于 0.02%。</li>
+                </ul>
+              </div>
+
+              <div className="spec-block">
+                <h4 className="spec-block-title">表6 成品化学成分允许偏差（%）</h4>
+                <div className="spec-scroll">
+                  <table className="spec-table">
+                    <thead>
+                      <tr>
+                        <th>元素</th>
+                        <th>熔炼上限值</th>
+                        <th className="num">上偏差</th>
+                        <th className="num">下偏差</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {T6_PRODUCT_DEVIATION.map((r, i) => (
+                        <tr key={i}>
+                          <td>{r.el}</td>
+                          <td>{r.lim}</td>
+                          <td className="num">{r.up}</td>
+                          <td className="num">{r.down}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <ul className="spec-clause">
+                  <li>10Cr9Mo1VNbN、08Cr9W3Co3VNbCuBN、07Cr23Ni15Cu4NbN 的成品化学成分应符合表4，其余牌号按表6 允许偏差判定（GB/T 222）。</li>
+                </ul>
+              </div>
+
+              <div className="spec-block">
+                <h4 className="spec-block-title">6.2 长度 / 6.3 弯曲度 / 6.4 重量</h4>
+                <ul className="spec-clause">
+                  {LEN_CLAUSES.map((c, i) => (
+                    <li key={`l${i}`}>{c}</li>
+                  ))}
+                  {CURVE_CLAUSES.map((c, i) => (
+                    <li key={`c${i}`}>{c}</li>
+                  ))}
+                  {WEIGHT_CLAUSES.map((c, i) => (
+                    <li key={`w${i}`}>{c}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
 
       <p className="note">
         GB/T 5310—2023 本体不提供“外径 × 壁厚 × 理论质量”规格表，该数据由 GB/T 17395

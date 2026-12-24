@@ -10,12 +10,16 @@ import Tee from '@/pages/Tee';
 import TeeStd from '@/pages/TeeStd';
 import Reducer from '@/pages/Reducer';
 import ReducerStd from '@/pages/ReducerStd';
+import Grade from '@/pages/Grade';
+import GradeStd from '@/pages/GradeStd';
 
 export default function App() {
   return (
     <HashRouter>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/grade" element={<Grade />} />
+        <Route path="/grade/:std" element={<GradeStd />} />
         <Route path="/flange" element={<Flange />} />
         <Route path="/flange/:std" element={<FlangeStd />} />
         <Route path="/pipe" element={<Pipe />} />

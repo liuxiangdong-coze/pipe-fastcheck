@@ -48,6 +48,18 @@ export const PIPE_STANDARDS: StandardItem[] = [
   },
 ];
 
+/** 钢号速查（材质牌号）在用标准：仅列出已收录或可收录牌号数据的标准 */
+export const GRADE_STANDARDS: StandardItem[] = [
+  {
+    id: 'gb5310',
+    name: 'GB/T 5310',
+    full: 'GB/T 5310—2023 高压锅炉用无缝钢管',
+    desc: '高压锅炉过热器、水冷壁、省煤器等用无缝钢管钢号速查（25 个牌号：成分/热处理/力学/密度 + 技术条件储备资料）',
+    coverage: '25 牌号 · 成分 · 热处理 · 力学 · 储备资料',
+    status: '已收录',
+  },
+];
+
 /** 对焊管件（弯头 / 三通 / 异径管）在用标准 */
 export const FITTING_STANDARDS: StandardItem[] = [
   {

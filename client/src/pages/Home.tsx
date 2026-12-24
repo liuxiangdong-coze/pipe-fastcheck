@@ -5,6 +5,7 @@ import StatsBar from '@/components/StatsBar';
 import {
   IconElbow,
   IconFlange,
+  IconGrade,
   IconPipe,
   IconReducer,
   IconTee,
@@ -79,6 +80,7 @@ export default function Home() {
       { key: 'elbow', name: '弯头', standard: 'GB/T 12459 / GB/T 13401\n选择标准系列', count: db.fittings.length, icon: <IconElbow />, to: '/elbow' },
       { key: 'tee', name: '三通', standard: 'GB/T 12459 / GB/T 13401\n选择标准系列', count: teeCount, icon: <IconTee />, to: '/tee' },
       { key: 'reducer', name: '异径管', standard: 'GB/T 12459 / GB/T 13401\n选择标准系列', count: db.reducers.length, icon: <IconReducer />, to: '/reducer' },
+      { key: 'grade', name: '钢号速查', standard: 'GB/T 5310—2023\n牌号 · 成分 · 力学性能', count: 25, icon: <IconGrade />, to: '/grade' },
     ];
   }, []);
 
