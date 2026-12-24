@@ -9,7 +9,7 @@ export interface StandardItem {
   full: string;
   desc: string;
   coverage: string;
-  status: '已收录' | '数据整理中';
+  status: '已收录' | '部分收录' | '数据整理中';
 }
 
 /** 钢管在用标准（按用途 / 材质选用） */

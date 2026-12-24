@@ -1,4 +1,6 @@
 import rawDb from './fittings_db.json';
+import classFlange from './class_flange.json';
+import gbFlange from './gb_flange.json';
 
 /**
  * 法兰条目（HG/T 20592 钢制管法兰 PN 系列）
@@ -40,6 +42,52 @@ export interface PipeItem {
   dn: number;
   odA: number; // A 系列外径
   odB: number; // B 系列外径
+}
+
+/**
+ * Class 系列法兰条目（GB/T 9124.2 / HG/T 20615-2009 美洲体系 · 尺寸一致）
+ * 型式：SO 带颈平焊 / WN 带颈对焊 / LWN 长高颈 / IF 整体 / SW 承插焊 / TH 螺纹 / PJ 对焊环松套 / BL 法兰盖
+ */
+export interface ClassFlangeItem {
+  type: 'SO' | 'WN' | 'LWN' | 'IF' | 'SW' | 'TH' | 'PJ' | 'BL';
+  dn: number; // DN 公称通径
+  nps?: string; // NPS 英制规格（如 1/2、3/4、1、1 1/4…）
+  A?: number; // 钢管外径（法兰焊端外径）
+  D: number; // 法兰外径
+  K: number; // 螺栓孔中心圆直径
+  L: number; // 螺栓孔直径
+  Th: string; // 螺栓规格
+  n: number; // 螺栓孔数量
+  C: number; // 法兰厚度
+  Cmin?: number; // 整体法兰允许最小厚度（阀门端）
+  N?: number; // 法兰颈大端外径
+  B?: number; // 法兰内径
+  B1?: number; // 承插焊法兰内径 B1
+  H?: number; // 法兰高度
+  S?: number; // 整体法兰颈部最小壁厚
+  B2?: number; // 承插焊承插孔径
+  U?: number; // 承插孔深
+  thread?: string; // 螺纹法兰管螺纹规格 Rc/NPT（英寸）
+  R1?: number; // 对焊环松套圆角 R1
+  hsH?: number; // 对焊环松套对焊环高度 h
+  hsD?: number; // 对焊环松套对焊环外径 d
+}
+
+/** GB/T 9124.1 PN 系列法兰条目（当前收录 PL/SO/WN × PN10~40，DN10~300） */
+export interface GbFlangeItem {
+  pn: string;
+  type: 'PL' | 'SO' | 'WN';
+  dn: number;
+  D: number; // 法兰外径
+  K: number; // 螺栓孔中心圆直径
+  L: number; // 螺栓孔直径（同 d2）
+  n: number; // 螺栓孔数量
+  Th: string; // 螺栓规格（由螺栓孔直径 L 按标准映射推导）
+  C: number; // 法兰厚度
+  d: number; // 突面（密封面）直径
+  f: number; // 突面高度
+  B1A: number; // 法兰内径 A 系列
+  B1B: number; // 法兰内径 B 系列
 }
 
 /** 管件条目（GB/T 12459） */
@@ -86,7 +134,17 @@ export interface DbData {
   reducers: ReducerItem[];
 }
 
+/** Class 系列法兰等级顺序 */
+export const CLASS_LEVELS = ['Class150', 'Class300', 'Class600', 'Class900', 'Class1500', 'Class2500'] as const;
+export type ClassLevel = (typeof CLASS_LEVELS)[number];
+
 export const db = rawDb as unknown as DbData;
+
+/** GB/T 9124.2 Class 系列法兰数据：等级 → 条目（SO/WN/LWN/IF/SW/TH/PJ/BL 全型式） */
+export const classFlangeDb = classFlange as unknown as Record<ClassLevel, ClassFlangeItem[]>;
+
+/** GB/T 9124.1 PN 系列法兰数据：PN → 条目（PL/SO/WN，PN10~40，DN10~300） */
+export const gbFlangeDb = gbFlange as unknown as Record<string, GbFlangeItem[]>;
 
 /** 压力等级展示顺序 */
 export const PN_LEVELS = ['PN2.5', 'PN6', 'PN10', 'PN16', 'PN25', 'PN40', 'PN63', 'PN100', 'PN160'] as const;

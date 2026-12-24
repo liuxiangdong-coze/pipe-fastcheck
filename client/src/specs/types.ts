@@ -68,6 +68,8 @@ export interface SpecGroup {
   /** 详情卡展示列（顺序即展示顺序） */
   columns: ColumnDef[];
   records: SpecRecord[];
+  /** 本系列「型式」维度的合法取值集合，用于空结果时的提示语义（缺省沿用 HG 系默认） */
+  typeKeys?: string[];
   listMode?: 'grid' | 'rows';
   /** 详情卡底部标记区（如法兰 A/B 系列标记）扩展点 */
   buildMark?: (rec: SpecRecord, activeFilters: Record<string, string>) => MarkLine[];

@@ -152,7 +152,7 @@ export default function SpecView({ category, onBack }: Props) {
         )}
         {records.length === 0 ? (
           <div className="empty-tip" style={{ padding: '8px 0' }}>
-            {filters.type && !['PL', 'SO', 'WN', 'BL'].includes(filters.type)
+            {filters.type && !(group.typeKeys ?? ['PL', 'SO', 'WN', 'BL']).includes(filters.type)
               ? `无对应标准数据（${filters.type} 型式暂未收录，数据整理中）`
               : '无对应标准数据（该型式在该压力等级下标准未列，表内以「-」表示）'}
           </div>
