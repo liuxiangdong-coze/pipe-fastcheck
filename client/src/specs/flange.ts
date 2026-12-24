@@ -136,7 +136,8 @@ const columns: ColumnDef[] = [
         vol = (Math.PI / 4) * (D * D - B1 * B1) * C - holeVol;
       }
       const w = vol * 7.85e-6;
-      return w > 0 ? Number(w.toFixed(2)) : null;
+      // 标准附表未列重量时按近似公式兜底，标注“估算”以与标准公称重量区分
+      return w > 0 ? `${w.toFixed(2)}（估算）` : null;
     },
   },
 ];
