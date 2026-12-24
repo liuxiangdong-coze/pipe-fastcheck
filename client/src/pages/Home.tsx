@@ -241,10 +241,7 @@ export default function Home() {
               <div className="entry-standard" style={{ whiteSpace: 'pre-line' }}>
                 {e.standard}
               </div>
-              <div className="entry-count">
-                <b>{e.count}</b> 条记录
               </div>
-            </div>
           ))}
         </div>
       ) : null}

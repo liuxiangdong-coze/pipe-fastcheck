@@ -117,7 +117,11 @@ export default function ElbowCalc({ onBack }: { onBack: () => void }) {
             },
             {
               label: '90° 短半径 a',
-              value: current.a90SR == null ? '—' : `${fmt(current.a90SR)} mm`,
+              value: current.a90SR == null ? (
+                <span className="calc-hint">无对应标准数据（标准表以 — 表示）</span>
+              ) : (
+                `${fmt(current.a90SR)} mm`
+              ),
             },
             {
               label: '45° 长半径 b',

@@ -102,7 +102,15 @@ export default function PipeCalc({ onBack }: Props) {
             </>
           }
           items={[
-            { label: '外径 D', value: <span className="calc-fixed">{fmt(od)} mm</span> },
+            // 外径 D：B 系列个别 DN 无对应外径（如 DN90/550/650/750/850/950），提示标准空档
+            {
+              label: '外径 D',
+              value: od > 0 ? (
+                <span className="calc-fixed">{fmt(od)} mm</span>
+              ) : (
+                <span className="calc-hint">{series === 'B' ? 'B 系列无对应外径（标准表以 — 表示）' : '无对应数据'}</span>
+              ),
+            },
             {
               label: '请输入壁厚 S',
               value: (
