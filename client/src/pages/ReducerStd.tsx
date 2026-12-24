@@ -1,0 +1,20 @@
+import { useNavigate, useParams } from 'react-router-dom';
+import ReducerCalc from '@/pages/ReducerCalc';
+import StdPending from '@/components/StdPending';
+import { FITTING_STANDARDS } from '@/specs/standards';
+
+/** 异径管标准页（/{std}）：已收录 → 计算器；未收录 → 占位 */
+export default function ReducerStd() {
+  const nav = useNavigate();
+  const { std = '' } = useParams();
+  if (std === 'gb12459') return <ReducerCalc onBack={() => nav('/reducer')} />;
+  const meta = FITTING_STANDARDS.find((s) => s.id === std);
+  return (
+    <StdPending
+      title="异径管"
+      subtitle={meta?.name ?? std}
+      full={meta?.full ?? '未知标准'}
+      onBack={() => nav('/reducer')}
+    />
+  );
+}

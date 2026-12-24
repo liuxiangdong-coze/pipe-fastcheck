@@ -1,6 +1,7 @@
 import { db, fmt, flangeMark, type FlangeItem } from '@/data';
 import type { ColumnDef, MarkLine, SpecCategory, SpecGroup, SpecRecord } from './types';
 import { flangeLisp, cadCmd } from '@/utils/cad';
+import type { StandardItem } from '@/specs/standards';
 
 /** PN 展示顺序（与数据文件一致）；WN/BL 覆盖 PN63/PN100/PN160 高压段 */
 export const PN_ORDER = ['PN2.5', 'PN6', 'PN10', 'PN16', 'PN25', 'PN40', 'PN63', 'PN100', 'PN160'];
@@ -267,7 +268,7 @@ export const flangeCategory: SpecCategory = {
  * 法兰在用标准系列（标准选择层）
  * 结构：法兰 → 标准选择 → 对应标准系列页面（/flange/{id}）
  */
-export const FLANGE_STANDARDS = [
+export const FLANGE_STANDARDS: StandardItem[] = [
   {
     id: 'hg',
     name: 'HG',

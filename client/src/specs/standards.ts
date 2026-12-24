@@ -1,0 +1,85 @@
+/**
+ * 各品类在用标准清单（标准选择层配置）
+ * 结构：品类入口 → 标准选择 → 对应标准页面（/{resource}/{std}）
+ * status: '已收录' 表示本站已收录数据；'数据整理中' 表示框架就位、待数据补充
+ */
+export interface StandardItem {
+  id: string;
+  name: string;
+  full: string;
+  desc: string;
+  coverage: string;
+  status: '已收录' | '数据整理中';
+}
+
+/** 钢管在用标准（按用途 / 材质选用） */
+export const PIPE_STANDARDS: StandardItem[] = [
+  {
+    id: 'gb8163',
+    name: 'GB/T 8163',
+    full: 'GB/T 8163—2018 输送流体用无缝钢管',
+    desc: '碳素钢 / 优质碳素结构钢，输送流体用无缝钢管（20 钢最常见）',
+    coverage: 'DN6 ~ DN1000 · A/B 系列外径',
+    status: '已收录',
+  },
+  {
+    id: 'gb9948',
+    name: 'GB/T 9948',
+    full: 'GB/T 9948—2013 石油裂化用无缝钢管',
+    desc: '石油裂化装置炉管、热交换器管用无缝钢管',
+    coverage: '数据整理中',
+    status: '数据整理中',
+  },
+  {
+    id: 'gb5310',
+    name: 'GB/T 5310',
+    full: 'GB/T 5310—2017 高压锅炉用无缝钢管',
+    desc: '高压锅炉过热器、水冷壁、省煤器等用无缝钢管',
+    coverage: '数据整理中',
+    status: '数据整理中',
+  },
+  {
+    id: 'gb14976',
+    name: 'GB/T 14976',
+    full: 'GB/T 14976—2012 流体输送用不锈钢无缝钢管',
+    desc: '304 / 316 等奥氏体不锈钢流体输送管',
+    coverage: '数据整理中',
+    status: '数据整理中',
+  },
+];
+
+/** 对焊管件（弯头 / 三通 / 异径管）在用标准 */
+export const FITTING_STANDARDS: StandardItem[] = [
+  {
+    id: 'gb12459',
+    name: 'GB/T 12459',
+    full: 'GB/T 12459 钢制对焊管件 类型与参数',
+    desc: '对焊 90°/45° 弯头、等径三通、同心异径管（Ⅰ、Ⅱ 系列）',
+    coverage: 'DN15 ~ DN1200',
+    status: '已收录',
+  },
+  {
+    id: 'gb13401',
+    name: 'GB/T 13401',
+    full: 'GB/T 13401—2017 钢板制对焊管件',
+    desc: '钢板冲压对焊管件（大通径常用）',
+    coverage: 'DN200 以上',
+    status: '数据整理中',
+  },
+  {
+    id: 'sh3408',
+    name: 'SH/T 3408',
+    full: 'SH/T 3408—2012 石油化工钢制对焊管件',
+    desc: '石油化工行业对焊管件（壁厚系列齐全）',
+    coverage: 'DN15 ~ DN600',
+    status: '数据整理中',
+  },
+  {
+    id: 'b169',
+    name: 'ASME B16.9',
+    full: 'ASME B16.9 工厂制造锻制对焊管件',
+    desc: '美标对焊管件（配合 SCH 壁厚系列）',
+    coverage: 'NPS 1/2 ~ 48',
+    status: '数据整理中',
+  },
+];

@@ -3,9 +3,13 @@ import Home from '@/pages/Home';
 import Flange from '@/pages/Flange';
 import FlangeStd from '@/pages/FlangeStd';
 import Pipe from '@/pages/Pipe';
+import PipeStd from '@/pages/PipeStd';
 import Elbow from '@/pages/Elbow';
+import ElbowStd from '@/pages/ElbowStd';
 import Tee from '@/pages/Tee';
+import TeeStd from '@/pages/TeeStd';
 import Reducer from '@/pages/Reducer';
+import ReducerStd from '@/pages/ReducerStd';
 
 export default function App() {
   return (
@@ -15,9 +19,13 @@ export default function App() {
         <Route path="/flange" element={<Flange />} />
         <Route path="/flange/:std" element={<FlangeStd />} />
         <Route path="/pipe" element={<Pipe />} />
+        <Route path="/pipe/:std" element={<PipeStd />} />
         <Route path="/elbow" element={<Elbow />} />
+        <Route path="/elbow/:std" element={<ElbowStd />} />
         <Route path="/tee" element={<Tee />} />
+        <Route path="/tee/:std" element={<TeeStd />} />
         <Route path="/reducer" element={<Reducer />} />
+        <Route path="/reducer/:std" element={<ReducerStd />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </HashRouter>

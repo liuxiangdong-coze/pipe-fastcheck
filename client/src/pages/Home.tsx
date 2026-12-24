@@ -75,10 +75,10 @@ export default function Home() {
         icon: <IconFlange />,
         to: '/flange',
       },
-      { key: 'pipe', name: '钢管', standard: 'GB/T 8163\n输送流体用无缝钢管', count: db.pipe.length, icon: <IconPipe />, to: '/pipe' },
-      { key: 'elbow', name: '弯头', standard: 'GB/T 12459\n90°/45° 弯头', count: db.fittings.length, icon: <IconElbow />, to: '/elbow' },
-      { key: 'tee', name: '三通', standard: 'GB/T 12459\n等径三通', count: teeCount, icon: <IconTee />, to: '/tee' },
-      { key: 'reducer', name: '异径管', standard: 'GB/T 12459\n同心异径管', count: db.reducers.length, icon: <IconReducer />, to: '/reducer' },
+      { key: 'pipe', name: '钢管', standard: 'GB/T 8163 / GB 9948\n选择标准系列', count: db.pipe.length, icon: <IconPipe />, to: '/pipe' },
+      { key: 'elbow', name: '弯头', standard: 'GB/T 12459 / GB/T 13401\n选择标准系列', count: db.fittings.length, icon: <IconElbow />, to: '/elbow' },
+      { key: 'tee', name: '三通', standard: 'GB/T 12459 / GB/T 13401\n选择标准系列', count: teeCount, icon: <IconTee />, to: '/tee' },
+      { key: 'reducer', name: '异径管', standard: 'GB/T 12459 / GB/T 13401\n选择标准系列', count: db.reducers.length, icon: <IconReducer />, to: '/reducer' },
     ];
   }, []);
 
@@ -117,7 +117,7 @@ export default function Home() {
           label: `DN ${p.dn}`,
           sub: `A 系列外径 ${fmt(p.odA)} · B 系列 ${fmt(p.odB)} (mm)`,
           value: p.odA === n || p.odB === n ? fmt(n) : fmt(p.dn),
-          to: `/pipe?dn=${p.dn}`,
+          to: `/pipe/gb8163?dn=${p.dn}`,
         })),
       });
     }
@@ -134,7 +134,7 @@ export default function Home() {
           label: `DN ${f.dn}`,
           sub: `90LR ${f.a90LR ?? '—'} · 45LR ${f.b45LR ?? '—'} · 三通 C ${f.teeC ?? '—'}`,
           value: `DN ${f.dn}`,
-          to: `/elbow?dn=${f.dn}`,
+          to: `/elbow/gb12459?dn=${f.dn}`,
         })),
       });
     }
@@ -149,7 +149,7 @@ export default function Home() {
           label: `${r.big} × ${r.small}`,
           sub: `长度 L ${fmt(r.L)} mm`,
           value: '异径',
-          to: `/reducer?dn=${r.big}`,
+          to: `/reducer/gb12459?dn=${r.big}`,
         })),
       });
     }
