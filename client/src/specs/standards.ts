@@ -15,6 +15,14 @@ export interface StandardItem {
 /** 钢管在用标准（按用途 / 材质选用） */
 export const PIPE_STANDARDS: StandardItem[] = [
   {
+    id: 'gb9948',
+    name: 'GB/T 9948',
+    full: 'GB/T 9948—2025 石化和化工装置用无缝钢管',
+    desc: '石化和化工装置用无缝钢管（炉管、热交换器管等）',
+    coverage: 'DN15 ~ DN1000 · A/B 系列外径',
+    status: '已收录',
+  },
+  {
     id: 'gb8163',
     name: 'GB/T 8163',
     full: 'GB/T 8163—2018 输送流体用无缝钢管',
@@ -23,26 +31,18 @@ export const PIPE_STANDARDS: StandardItem[] = [
     status: '已收录',
   },
   {
-    id: 'gb9948',
-    name: 'GB/T 9948',
-    full: 'GB/T 9948—2013 石油裂化用无缝钢管',
-    desc: '石油裂化装置炉管、热交换器管用无缝钢管',
-    coverage: '数据整理中',
-    status: '数据整理中',
+    id: 'gb14976',
+    name: 'GB/T 14976',
+    full: 'GB/T 14976—2025 输送流体用不锈钢无缝钢管',
+    desc: '304 / 316 等奥氏体不锈钢流体输送管',
+    coverage: 'DN15 ~ DN1000 · A/B 系列外径',
+    status: '已收录',
   },
   {
     id: 'gb5310',
     name: 'GB/T 5310',
     full: 'GB/T 5310—2017 高压锅炉用无缝钢管',
     desc: '高压锅炉过热器、水冷壁、省煤器等用无缝钢管',
-    coverage: '数据整理中',
-    status: '数据整理中',
-  },
-  {
-    id: 'gb14976',
-    name: 'GB/T 14976',
-    full: 'GB/T 14976—2012 流体输送用不锈钢无缝钢管',
-    desc: '304 / 316 等奥氏体不锈钢流体输送管',
     coverage: '数据整理中',
     status: '数据整理中',
   },

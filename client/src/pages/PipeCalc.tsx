@@ -11,10 +11,12 @@ import CadExportButtons from '@/components/CadExportButtons';
 
 interface Props {
   onBack: () => void;
+  /** 当前钢管标准全称（缺省 GB/T 8163） */
+  standard?: string;
 }
 
-/** 钢管壁厚计算器（GB/T 8163 输送流体用无缝钢管） */
-export default function PipeCalc({ onBack }: Props) {
+/** 钢管壁厚计算器（外径 A/B 系列 + 壁厚理论重量，各钢管标准通用） */
+export default function PipeCalc({ onBack, standard = 'GB/T 8163—2018 输送流体用无缝钢管' }: Props) {
   const [params] = useSearchParams();
   const initialDn = params.get('dn') ? Number(params.get('dn')) : null;
 
@@ -40,7 +42,7 @@ export default function PipeCalc({ onBack }: Props) {
     <Screen>
       <PageHeader
         title="钢管"
-        subtitle="GB/T 8163 输送流体用无缝钢管"
+        subtitle={standard}
         onBack={onBack}
       />
       <CapsuleTabs

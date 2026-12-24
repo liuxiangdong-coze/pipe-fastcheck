@@ -7,7 +7,11 @@ import { PIPE_STANDARDS } from '@/specs/standards';
 export default function PipeStd() {
   const nav = useNavigate();
   const { std = '' } = useParams();
-  if (std === 'gb8163') return <PipeCalc onBack={() => nav('/pipe')} />;
+  // 外部尺寸（A/B 系列外径 + 壁厚重量）在各钢管标准间通用，已收录标准均接入计算器
+  if (std === 'gb8163' || std === 'gb9948' || std === 'gb14976') {
+    const meta = PIPE_STANDARDS.find((s) => s.id === std);
+    return <PipeCalc onBack={() => nav('/pipe')} standard={meta?.full ?? '钢制管'} />;
+  }
   const meta = PIPE_STANDARDS.find((s) => s.id === std);
   return (
     <StdPending

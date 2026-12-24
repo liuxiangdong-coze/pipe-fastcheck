@@ -75,7 +75,7 @@ export default function Home() {
         icon: <IconFlange />,
         to: '/flange',
       },
-      { key: 'pipe', name: '钢管', standard: 'GB/T 8163 / GB 9948\n选择标准系列', count: db.pipe.length, icon: <IconPipe />, to: '/pipe' },
+      { key: 'pipe', name: '钢管', standard: 'GB/T 9948 / GB/T 14976\n选择标准系列', count: db.pipe.length, icon: <IconPipe />, to: '/pipe' },
       { key: 'elbow', name: '弯头', standard: 'GB/T 12459 / GB/T 13401\n选择标准系列', count: db.fittings.length, icon: <IconElbow />, to: '/elbow' },
       { key: 'tee', name: '三通', standard: 'GB/T 12459 / GB/T 13401\n选择标准系列', count: teeCount, icon: <IconTee />, to: '/tee' },
       { key: 'reducer', name: '异径管', standard: 'GB/T 12459 / GB/T 13401\n选择标准系列', count: db.reducers.length, icon: <IconReducer />, to: '/reducer' },
@@ -112,12 +112,12 @@ export default function Home() {
     if (pipeHits.length) {
       groups.push({
         key: 'pipe',
-        title: '钢管 (GB/T 8163)',
+        title: '钢管 (GB/T 9948 · 8163 · 14976)',
         items: pipeHits.map((p) => ({
           label: `DN ${p.dn}`,
           sub: `A 系列外径 ${fmt(p.odA)} · B 系列 ${fmt(p.odB)} (mm)`,
           value: p.odA === n || p.odB === n ? fmt(n) : fmt(p.dn),
-          to: `/pipe/gb8163?dn=${p.dn}`,
+          to: `/pipe/gb9948?dn=${p.dn}`,
         })),
       });
     }
