@@ -78,7 +78,10 @@ export default function ReducerCalc({ onBack }: { onBack: () => void }) {
       </div>
 
       {!filter.trim() ? (
-        <div className="capsule-tabs" style={{ paddingTop: 0, marginBottom: 10 }}>
+        <div
+          className="chips-row"
+          style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8, marginBottom: 4 }}
+        >
           {bigs.map((b) => (
             <button
               key={b}

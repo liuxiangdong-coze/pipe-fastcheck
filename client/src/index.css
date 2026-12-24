@@ -666,8 +666,21 @@ body {
 
 .mark-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  gap: 0 12px;
+  min-width: 0;
+}
+
+.mark-row > span:first-child {
+  flex-shrink: 0;
+}
+
+.mark-row > span:last-child {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+  word-break: break-all;
 }
 
 .mark-note {
