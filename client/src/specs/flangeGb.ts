@@ -43,11 +43,28 @@ export const GB_PN_ALL = [
   'PN160', 'PN250', 'PN320', 'PN400',
 ];
 
-/** 密封面形式（GB/T 9124.1 PN 系列欧洲体系；当前数据已收录 RF 突面/FF 全平面，其余待补） */
+/** 密封面形式（GB/T 9124.1 PN 系列欧洲体系）
+ * 已收录尺寸：RF 突面（d/f1）、FF 全平面（公共尺寸）；
+ * FM/M 凹凸面、T/G 榫槽面、RJ 环连接面的专属尺寸（f2/f3/gX/gY/gZ/rjD/rjP）待数据补充，
+ * 当前选择后仍可查公共尺寸（外径/螺栓/厚度），详情内会提示专属尺寸待补充。 */
 export const GB_SEAL_OPTIONS = [
   { value: 'RF', label: 'RF 突面' },
   { value: 'FF', label: 'FF 全平面' },
+  { value: 'FM', label: 'FM 凹面' },
+  { value: 'M', label: 'M 凸面' },
+  { value: 'T', label: 'T 榫面' },
+  { value: 'G', label: 'G 槽面' },
+  { value: 'RJ', label: 'RJ 环连接面' },
 ];
+
+/** 尺寸要素尚未收录的密封面（选择后详情内提示） */
+const GB_SEAL_PENDING: Record<string, string> = {
+  FM: '凹面 f2、凸台高度 f3 待补充',
+  M: '凸面 f2、凸台高度 f3 待补充',
+  T: '榫面 gW/gX/gY/gZ 待补充',
+  G: '槽面 gW/gX/gY/gZ 待补充',
+  RJ: '环槽 rjD/rjP 待补充',
+};
 
 /** 可选密封垫（GB/T 9124.1 PN 系列配套，与 HG 体系一致；工程选型以设计文件为准） */
 const GB_GASKET: Record<string, { code: string; name: string; note: string }[]> = {
@@ -56,6 +73,23 @@ const GB_GASKET: Record<string, { code: string; name: string; note: string }[]> 
     { code: 'GB/T 13403', name: '缠绕式垫片', note: '缠绕垫型式（基本/带内环/带对中环/带内环对中环）+ DN-PN + 材料代号，工程选型以设计文件为准' },
   ],
   FF: [{ code: 'GB/T 9126', name: '非金属平垫片（全平面）', note: '全平面法兰配非金属平垫片，标记按 DN-PN + 材料，工程选型以设计文件为准' }],
+  FM: [
+    { code: 'GB/T 9126', name: '非金属平垫片（凹凸面）', note: '凹凸面法兰配非金属平垫片，标记按 DN-PN + 材料，工程选型以设计文件为准' },
+    { code: 'GB/T 13403', name: '缠绕式垫片', note: '缠绕垫型式 + DN-PN + 材料代号，工程选型以设计文件为准' },
+  ],
+  M: [
+    { code: 'GB/T 9126', name: '非金属平垫片（凹凸面）', note: '凹凸面法兰配非金属平垫片，标记按 DN-PN + 材料，工程选型以设计文件为准' },
+    { code: 'GB/T 13403', name: '缠绕式垫片', note: '缠绕垫型式 + DN-PN + 材料代号，工程选型以设计文件为准' },
+  ],
+  T: [
+    { code: 'GB/T 9126', name: '非金属平垫片（榫槽面）', note: '榫槽面法兰配非金属平垫片，标记按 DN-PN + 材料，工程选型以设计文件为准' },
+    { code: 'GB/T 13403', name: '缠绕式垫片', note: '缠绕垫型式 + DN-PN + 材料代号，工程选型以设计文件为准' },
+  ],
+  G: [
+    { code: 'GB/T 9126', name: '非金属平垫片（榫槽面）', note: '榫槽面法兰配非金属平垫片，标记按 DN-PN + 材料，工程选型以设计文件为准' },
+    { code: 'GB/T 13403', name: '缠绕式垫片', note: '缠绕垫型式 + DN-PN + 材料代号，工程选型以设计文件为准' },
+  ],
+  RJ: [{ code: 'GB/T 13403', name: '金属环形垫片（RJ）', note: '环连接面配八角形/椭圆形金属环形垫片，标记按 DN-PN + 材料，工程选型以设计文件为准' }],
 };
 
 const COLS: ColumnDef[] = [
@@ -87,6 +121,9 @@ function markLines(rec: SpecRecord, seal: string): MarkLine[] {
   const t = rec.dims?.type ?? '';
   const lines: MarkLine[] = [];
   if (seal) lines.push({ label: '型式 · 密封面', value: `${t} · ${seal}` });
+  if (seal && GB_SEAL_PENDING[seal]) {
+    lines.push({ label: '尺寸提示', value: '——', note: `${seal} 密封面的${GB_SEAL_PENDING[seal]}，当前仅公共尺寸可用，工程选型以设计文件为准` });
+  }
   const add = (label: string, value: unknown, mm = true) => {
     if (value != null) lines.push({ label, value: mm ? `${fmt(value as number)} mm` : String(value) });
   };
@@ -152,7 +189,7 @@ function buildRecords(): SpecRecord[] {
     for (const it of arr) {
       records.push({
         dn: String(it.dn),
-        dims: { type: it.type, pn, seal: 'RF,FF' },
+        dims: { type: it.type, pn, seal: GB_SEAL_OPTIONS.map((s) => s.value).join(',') },
         values: {
           A1: it.A1 ?? null,
           A2: it.A2 ?? null,
