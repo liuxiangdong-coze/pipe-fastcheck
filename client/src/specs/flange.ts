@@ -142,62 +142,207 @@ const columns: ColumnDef[] = [
 ];
 
 /**
- * 可选标准密封垫（HG/T 20592 配套垫片标准 HG/T 20606~20612 全 7 种，按密封面选型）
- * 代号规则：{标准号} {形式/密封面} {DN}-{PN} {材料代号4位}，
- * 如 HG/T 20606 RF 100-16 0A0A（材料代号 4 位以标准附录 A 为准，待录入）
+ * 可选标准密封垫（与法兰配套的 HG/T 20606~20612 垫片标准，按密封面选型）
+ * 各标准的型式代号与标记规则不同（基于标准原文逐本核对）：
+ *  - HG/T 20606 非金属平垫片：FF/RF/RF-E/MFM/TG 型 + 材料缩写（XB450/NAS/RPTFE/RSB…）
+ *  - HG/T 20607 四氟包覆垫：A 剖切 / B 机加工 / C 折包 + （芯材）
+ *  - HG/T 20609 金属包覆垫：{DN}-{PN} 包覆金属/填充材料（I/II 型不入标记）
+ *  - HG/T 20610 缠绕垫：A 基本 / B 带内环 / C 带对中环 / D 带内环+对中环 + 4 位材料代号
+ *  - HG/T 20611 齿形组合垫：A 基本 / B 整体对中环 / C 活动对中环 + 环材/覆盖层
+ *  - HG/T 20612 金属环垫：型式与材料代号以标准为准（正文待补）
+ * 注：HG/T 20608—1997（柔性石墨复合垫片）已由 HG/T 20606—2009 合并，不再单列。
  */
 const GASKET_OPTIONS: Record<string, { code: string; name: string }[]> = {
   RF: [
     { code: 'HG/T 20606', name: '非金属平垫片' },
     { code: 'HG/T 20607', name: '聚四氟乙烯包覆垫片' },
-    { code: 'HG/T 20608', name: '柔性石墨复合垫片' },
     { code: 'HG/T 20609', name: '金属包覆垫片' },
     { code: 'HG/T 20610', name: '缠绕式垫片' },
     { code: 'HG/T 20611', name: '齿形组合垫片' },
   ],
-  FF: [
-    { code: 'HG/T 20606', name: '非金属平垫片（全平面）' },
-    { code: 'HG/T 20608', name: '柔性石墨复合垫片' },
-  ],
+  FF: [{ code: 'HG/T 20606', name: '非金属平垫片（全平面）' }],
   FM: [
     { code: 'HG/T 20606', name: '非金属平垫片（凹凸面）' },
     { code: 'HG/T 20610', name: '缠绕式垫片' },
+    { code: 'HG/T 20611', name: '齿形组合垫片' },
   ],
   M: [
     { code: 'HG/T 20606', name: '非金属平垫片（凹凸面）' },
     { code: 'HG/T 20610', name: '缠绕式垫片' },
+    { code: 'HG/T 20611', name: '齿形组合垫片' },
   ],
   T: [
     { code: 'HG/T 20606', name: '非金属平垫片（榫槽面）' },
     { code: 'HG/T 20610', name: '缠绕式垫片' },
+    { code: 'HG/T 20611', name: '齿形组合垫片' },
   ],
   G: [
     { code: 'HG/T 20606', name: '非金属平垫片（榫槽面）' },
     { code: 'HG/T 20610', name: '缠绕式垫片' },
+    { code: 'HG/T 20611', name: '齿形组合垫片' },
   ],
   RJ: [{ code: 'HG/T 20612', name: '金属环形垫片' }],
 };
 
 /**
- * 垫片材料代号（4 位数字）对照表
- * 规则：4 位数字，每位含义按 HG/T 20606 / HG/T 20610 附录 A。
- * ⚠️ 待标准原文核对后录入，例：{ code: '0603', name: '聚四氟乙烯(PTFE)' }
+ * 各垫片标准的适用公称压力范围（标准"适用范围"条款，PN 系列）。
+ * 超出范围的垫片在当前压力下不列出（20612 待标准正文核实，暂不限制）。
  */
-export const GASKET_MATERIAL_CODES: { code: string; name: string }[] = [];
+const GASKET_PN_RANGE: Record<string, [number, number]> = {
+  'HG/T 20606': [2.5, 63],
+  'HG/T 20607': [6, 40],
+  'HG/T 20609': [25, 100],
+  'HG/T 20610': [16, 160],
+  'HG/T 20611': [16, 160],
+};
 
 /**
- * 垫片完整代号生成：{标准号} {密封面} {DN}-{PN} {材料代号 4 位}
- * 例：HG/T 20606 RF 100-16 0603；材料代号未录时省略该段
+ * 垫片材料代号对照表（按标准，来源：HG/T 20606/20607/20609/20610/20611 标准原文）
+ * 20610 缠绕垫为 4 位代号：{对中环}{金属带}{填料}{内环}，无环用 0 —— 见 buildGasketMark 注释
  */
-export function gasketMark(
-  std: string,
-  seal: string,
-  dn: number,
-  pnShort: string,
-  material?: string,
-): string {
-  const m = material && material.trim() ? ` ${material.trim()}` : '';
-  return `${std} ${seal} ${dn}-${pnShort}${m}`;
+export const GASKET_MATERIAL_CODES: Record<string, { code: string; name: string }[]> = {
+  'HG/T 20606': [
+    { code: 'XB450', name: '石棉橡胶板（450）' },
+    { code: 'XB350', name: '石棉橡胶板（350）' },
+    { code: 'NY400', name: '耐油石棉橡胶板' },
+    { code: 'NAS', name: '非石棉纤维橡胶板' },
+    { code: 'NR', name: '天然橡胶' },
+    { code: 'CR', name: '氯丁橡胶' },
+    { code: 'NBR', name: '丁腈橡胶' },
+    { code: 'SBR', name: '丁苯橡胶' },
+    { code: 'EPDM', name: '三元乙丙橡胶' },
+    { code: 'FKM', name: '氟橡胶' },
+    { code: 'PTFE', name: '聚四氟乙烯板' },
+    { code: 'ePTFE', name: '膨胀聚四氟乙烯板/带' },
+    { code: 'RPTFE', name: '填充改性聚四氟乙烯板' },
+    { code: 'RSB', name: '增强柔性石墨板' },
+  ],
+  'HG/T 20607': [
+    { code: 'XB450', name: '石棉橡胶板（嵌入层/芯材）' },
+    { code: 'XB350', name: '石棉橡胶板（嵌入层/芯材）' },
+    { code: 'NBR', name: '丁腈橡胶板（嵌入层/芯材）' },
+    { code: 'NAS', name: '非石棉纤维橡胶板（嵌入层/芯材）' },
+  ],
+  'HG/T 20609': [
+    { code: 'L3', name: '纯铝板（包覆）' },
+    { code: 'T3', name: '纯铜板（包覆）' },
+    { code: 'St(Zn)', name: '镀锌钢板（包覆）' },
+    { code: '1S', name: '碳钢 08F（包覆）' },
+    { code: '405', name: '0Cr13（包覆）' },
+    { code: '304', name: '0Cr18Ni9（包覆）' },
+    { code: '321', name: '0Cr18Ni10Ti（包覆）' },
+    { code: '316L', name: '00Cr17Ni14Mo2（包覆）' },
+    { code: '317L', name: '00Cr19Ni13Mo3（包覆）' },
+  ],
+  'HG/T 20610': [
+    { code: '1', name: '碳钢' },
+    { code: '2', name: '0Cr18Ni9 (304)' },
+    { code: '3', name: '00Cr19Ni10 (304L)' },
+    { code: '4', name: '0Cr17Ni12Mo2 (316)' },
+    { code: '5', name: '00Cr17Ni14Mo2 (316L)' },
+    { code: '6', name: '0Cr18Ni10Ti (321)' },
+    { code: '7', name: '0Cr18Ni11Nb (347)' },
+    { code: '8', name: '0Cr25Ni20 (310)' },
+    { code: '9', name: '钛' },
+    { code: 'MON', name: 'Monel 400' },
+    { code: 'HAST B', name: 'Hastelloy B2' },
+    { code: 'HAST C', name: 'Hastelloy C-276' },
+    { code: 'INC 600', name: 'Inconel 600' },
+    { code: 'IN 800', name: 'Incoloy 800' },
+    { code: 'ZIRC', name: '锆' },
+  ],
+  'HG/T 20610 填料(第3位)': [
+    { code: '1', name: '温石棉带' },
+    { code: '2', name: '柔性石墨带' },
+    { code: '3', name: '聚四氟乙烯带' },
+    { code: '4', name: '非石棉纤维带' },
+  ],
+  'HG/T 20611': [
+    { code: '304', name: '0Cr18Ni9' },
+    { code: '304L', name: '00Cr19Ni10' },
+    { code: '316', name: '0Cr17Ni12Mo2' },
+    { code: '316L', name: '00Cr17Ni14Mo2' },
+    { code: '321', name: '0Cr18Ni10Ti' },
+    { code: '347', name: '0Cr18Ni11Nb' },
+    { code: '310', name: '0Cr25Ni20' },
+    { code: 'T1', name: '钛' },
+    { code: 'MON', name: 'Monel 400' },
+    { code: 'HAST B', name: 'Hastelloy B2' },
+    { code: 'HAST C', name: 'Hastelloy C-276' },
+    { code: 'INC 600', name: 'Inconel 600' },
+    { code: 'IN 800', name: 'Incoloy 800' },
+    { code: 'ZIRC', name: '锆' },
+  ],
+  'HG/T 20611 覆盖层': [
+    { code: 'FG', name: '柔性石墨' },
+    { code: 'PTFE', name: '聚四氟乙烯' },
+  ],
+};
+
+/** 20606 非金属平垫片：型式按密封面映射（FF/RF/RF-E/MFM/TG），材料默认 XB450，RF 默认带 304 内包边 */
+function gasket20606(seal: string, dn: number, pn: string): string {
+  const form =
+    seal === 'FF' ? 'FF' : seal === 'FM' || seal === 'M' ? 'MFM' : seal === 'T' || seal === 'G' || seal === 'TG' ? 'TG' : 'RF-E';
+  const material = form === 'RF-E' ? 'XB450/304' : 'XB450';
+  return `HG/T 20606 垫片 ${form}${dn}-${pn} ${material}`;
+}
+
+/** 20607 四氟包覆垫：突面用，B 机加工型（推荐），DN>500 用 C 折包型；芯材默认 XB450 */
+function gasket20607(dn: number, pn: string): string {
+  const form = dn > 500 ? 'C' : 'B';
+  return `HG/T 20607 四氟包覆垫（XB450）${form}${dn}-${pn}`;
+}
+
+/** 20609 金属包覆垫：I/II 型不入标记，格式 {DN}-{PN} 包覆金属/填充材料 */
+function gasket20609(dn: number, pn: string): string {
+  return `HG/T 20609 金属包垫片 ${dn}-${pn} 304/XB450`;
+}
+
+/**
+ * 20610 缠绕垫：4 位材料代号 {对中环}{金属带}{填料}{内环}，无环填 0。
+ * 默认：金属带 304(2)、填料柔性石墨带(2)；
+ * D 型对中环碳钢(1)+内环304(2) → 1222；C 型无内环 → 1220；B 型无对中环 → 0222；A 型 → 0220
+ */
+function gasket20610(seal: string, dn: number, pn: string): string {
+  const form = seal === 'T' || seal === 'G' || seal === 'TG' ? 'A' : seal === 'FM' || seal === 'M' ? 'B' : 'D';
+  const mat = form === 'D' ? '1222' : form === 'B' ? '0222' : '0220';
+  return `HG/T 20610 缠绕垫 ${form}${dn}-${pn} ${mat}`;
+}
+
+/** 20611 齿形组合垫：{环材料}/{覆盖层}，活动对中环为碳钢时可省略；默认 304/FG */
+function gasket20611(seal: string, dn: number, pn: string): string {
+  const form = seal === 'T' || seal === 'G' || seal === 'TG' || seal === 'FM' || seal === 'M' ? 'A' : 'C';
+  return `HG/T 20611 齿形垫 ${form}${dn}-${pn} 304/FG`;
+}
+
+/** 20612 金属环垫：型式与材料代号以标准正文为准（待补录） */
+function gasket20612(dn: number, pn: string): string {
+  return `HG/T 20612 金属环垫 ${dn}-${pn}`;
+}
+
+/**
+ * 垫片完整代号生成（按标准各自规则，返回示例/常用配置）
+ * 例：HG/T 20606 垫片 RF-E 100-25 XB450/304；
+ *     HG/T 20610 缠绕垫 D100-40 1222；
+ *     HG/T 20611 齿形垫 C100-40 304/FG
+ */
+export function gasketMark(std: string, seal: string, dn: number, pnShort: string): string {
+  switch (std) {
+    case 'HG/T 20606':
+      return gasket20606(seal, dn, pnShort);
+    case 'HG/T 20607':
+      return gasket20607(dn, pnShort);
+    case 'HG/T 20609':
+      return gasket20609(dn, pnShort);
+    case 'HG/T 20610':
+      return gasket20610(seal, dn, pnShort);
+    case 'HG/T 20611':
+      return gasket20611(seal, dn, pnShort);
+    case 'HG/T 20612':
+      return gasket20612(dn, pnShort);
+    default:
+      return `${std} ${seal} ${dn}-${pnShort}`;
+  }
 }
 
 function buildMark(rec: SpecRecord, filters: Record<string, string>): MarkLine[] {
@@ -227,20 +372,37 @@ function buildMark(rec: SpecRecord, filters: Record<string, string>): MarkLine[]
       lines.push({ label: 'RJ 槽底圆角', value: `${fmt(Number(rec.values.rjR))} mm` });
     }
   }
-  // 可选标准密封垫（置于法兰代号下方，完整代号生成）
-  const gaskets = GASKET_OPTIONS[seal] ?? [];
-  if (gaskets.length) {
-    lines.push({ label: '可选密封垫', value: `按密封面 ${seal} 选型` });
-    for (const g of gaskets) {
+  // 可选标准密封垫（置于法兰代号下方，完整代号生成；按标准压力范围过滤）
+  const pnNum = Number(pn.replace('PN', '')) || 16;
+  const gaskets = (GASKET_OPTIONS[seal] ?? []).filter((g) => {
+    const rng = GASKET_PN_RANGE[g.code];
+    return !rng || (pnNum >= rng[0] && pnNum <= rng[1]);
+  });
+  if (GASKET_OPTIONS[seal]?.length) {
+    if (gaskets.length) {
+      lines.push({ label: '可选密封垫', value: `按密封面 ${seal} · PN${pnNum} 选型` });
+      for (const g of gaskets) {
+        lines.push({
+          label: g.code,
+          value: `${gasketMark(g.code, seal, Number(rec.dn), pn.replace('PN', ''))} · ${g.name}`,
+        });
+      }
       lines.push({
-        label: g.code,
-        value: `${gasketMark(g.code, seal, Number(rec.dn), pn.replace('PN', ''))} · ${g.name}`,
+        label: '密封垫标记',
+        value: [
+          '20606: 型式 FF/RF/RF-E/MFM/TG + 材料缩写(XB450/NAS/RPTFE/RSB等)，适用 PN2.5~63',
+          '20607: 型式 A剖切/B机加工/C折包 + (芯材)，适用 PN6~40',
+          '20609: DN-PN + 包覆金属/填充材料，适用 PN25~100',
+          '20610: 型式 A/B/C/D + 4位材料代号(对中环/金属带/填料/内环, 无环=0)，适用 PN16~160',
+          '20611: 型式 A/B/C + 环材料/覆盖层(对中环碳钢省略)，适用 PN16~160',
+        ].join('；'),
+      });
+    } else {
+      lines.push({
+        label: '可选密封垫',
+        value: `密封面 ${seal} 在 PN${pnNum} 无适用垫片标准（20606: PN2.5~63；20607: PN6~40；20609: PN25~100；20610/20611: PN16~160）`,
       });
     }
-    lines.push({
-      label: '密封垫标记',
-      value: '标准号 + 密封面代号 + 公称尺寸-公称压力 + 材料代号(4位)，形式代号与材料对照以 HG/T 20606~20612 附录为准',
-    });
   }
   return lines;
 }
