@@ -73,10 +73,10 @@ export const FITTING_STANDARDS: StandardItem[] = [
   {
     id: 'gb13401',
     name: 'GB/T 13401',
-    full: 'GB/T 13401—2017 钢板制对焊管件',
-    desc: '钢板冲压对焊管件（大通径常用）',
-    coverage: 'DN200 以上',
-    status: '数据整理中',
+    full: 'GB/T 13401—2025 钢制对焊管件 技术规范',
+    desc: '管件材料等级速查（CF/AF/LF/SF）：力学性能 · 热处理 · 常用原材料',
+    coverage: '46 个材料等级 · 表3 力学性能 · 表B.1 原材料',
+    status: '已收录',
   },
   {
     id: 'sh3408',
