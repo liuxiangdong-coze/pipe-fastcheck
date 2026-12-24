@@ -6,10 +6,10 @@ import { flangeLisp, cadCmd } from '@/utils/cad';
 export const PN_ORDER = ['PN2.5', 'PN6', 'PN10', 'PN16', 'PN25', 'PN40', 'PN63', 'PN100', 'PN160'];
 
 /**
- * 密封面形式选项（HG/T 20592）
+ * 密封面形式选项（HG/T 20592 全 7 种：RF/FF/FM/M/T/G/RJ）
  * 密封面是同一法兰实体的变体维度（连接尺寸 D/K/L/n/Th/C 相同），
  * 数据行 dims.seal 声明该行实际收录的密封面集合（逗号分隔多值）：
- * RF/FF 全行收录（FF 参考突面尺寸）；FM/M、T/G 仅 CSV 有对应尺寸要素的行收录。
+ * RF/FF 全行收录（FF 参考突面尺寸 d）；FM/M、T/G、RJ 仅 CSV 有对应尺寸要素的行收录。
  */
 export const SEAL_OPTIONS = [
   { value: 'RF', label: 'RF 突面' },
@@ -18,6 +18,7 @@ export const SEAL_OPTIONS = [
   { value: 'M', label: 'M 凸面' },
   { value: 'T', label: 'T 榫面' },
   { value: 'G', label: 'G 槽面' },
+  { value: 'RJ', label: 'RJ 环连接面' },
 ];
 
 /**
@@ -58,10 +59,12 @@ function buildRecords(): SpecRecord[] {
     for (const it of arr) {
       const type = it.type ?? 'PL';
       // 密封面支持集：RF/FF 全行收录（FF 参考突面尺寸 d）；
-      // FM/M 需 CSV 有 f2/f3 密封面尺寸；T/G 需 CSV 有 gW/gX/gY/gZ 尺寸要素
+      // FM/M 需 CSV 有 f2/f3 密封面尺寸；T/G 需 CSV 有 gW/gX/gY/gZ 尺寸要素；
+      // RJ 环连接面需 CSV 有 rjD/rjP 尺寸要素（当前收录于 WN/BL 高压段 PN63~PN160）
       const seals: string[] = ['RF', 'FF'];
       if (it.f2 != null && it.f3 != null) seals.push('FM', 'M');
       if (it.gW != null && it.gX != null && it.gY != null && it.gZ != null) seals.push('T', 'G');
+      if (it.rjD != null && it.rjP != null) seals.push('RJ');
       records.push({
         dn: it.dn,
         dims: { type, pn, seal: seals.join(',') },
@@ -78,6 +81,11 @@ function buildRecords(): SpecRecord[] {
           B1A: it.B1A ?? null,
           B1B: it.B1B ?? null,
           W: it.W ?? null,
+          rjD: it.rjD ?? null,
+          rjP: it.rjP ?? null,
+          rjE: it.rjE ?? null,
+          rjF: it.rjF ?? null,
+          rjR: it.rjR ?? null,
         },
       });
     }
@@ -133,12 +141,13 @@ const columns: ColumnDef[] = [
 ];
 
 /**
- * 可选标准密封垫（HG/T 20592 配套垫片标准，按密封面选型）
+ * 可选标准密封垫（HG/T 20592 配套垫片标准 HG/T 20606~20612 全 7 种，按密封面选型）
  * 代号规则：{标准号} {密封面} {DN}-{PN}，如 HG/T 20606 RF 100-16
  */
 const GASKET_OPTIONS: Record<string, { code: string; name: string }[]> = {
   RF: [
     { code: 'HG/T 20606', name: '非金属平垫片' },
+    { code: 'HG/T 20607', name: '聚四氟乙烯包覆垫片' },
     { code: 'HG/T 20608', name: '柔性石墨复合垫片' },
     { code: 'HG/T 20609', name: '金属包覆垫片' },
     { code: 'HG/T 20610', name: '缠绕式垫片' },
@@ -178,6 +187,22 @@ function buildMark(rec: SpecRecord, filters: Record<string, string>): MarkLine[]
     { label: 'A 系列', value: flangeMark(item, pn, 'A', type, seal) },
     { label: 'B 系列', value: flangeMark(item, pn, 'B', type, seal) },
   ];
+  // RJ 环连接面：环槽尺寸要素（HG/T 20592 附录，仅 RJ 行有值）
+  if (seal === 'RJ' && rec.values.rjD != null) {
+    lines.push({ label: 'RJ 环槽直径', value: `${fmt(Number(rec.values.rjD))} mm` });
+    if (rec.values.rjP != null) {
+      lines.push({ label: 'RJ 环槽节圆', value: `${fmt(Number(rec.values.rjP))} mm` });
+    }
+    if (rec.values.rjE != null) {
+      lines.push({ label: 'RJ 环槽深度', value: `${fmt(Number(rec.values.rjE))} mm` });
+    }
+    if (rec.values.rjF != null) {
+      lines.push({ label: 'RJ 环槽宽度', value: `${fmt(Number(rec.values.rjF))} mm` });
+    }
+    if (rec.values.rjR != null) {
+      lines.push({ label: 'RJ 槽底圆角', value: `${fmt(Number(rec.values.rjR))} mm` });
+    }
+  }
   // 可选标准密封垫（置于法兰代号下方）
   const gaskets = GASKET_OPTIONS[seal] ?? [];
   if (gaskets.length) {
@@ -228,7 +253,7 @@ const group: SpecGroup = {
   records: buildRecords(),
   buildMark,
   buildCad,
-  note: '标记规则：{type} {dn}-{pn} {密封面}；B 系列钢管须在 DN 后加 (B)，如 PL 100(B)-16 RF。法兰类型按 HG/T 20592 共 9 种（PL/SO/WN/IF/TH/SW/PJ-SE/PJ-PR/BL），当前已收录数据：PL（PN2.5~PN40）、SO（PN6~PN40）、WN（PN10~PN160）、BL（PN2.5~PN160）；IF/TH/SW/PJ-SE/PJ-PR 选择时提示「无对应标准数据」，待数据补充。密封面为同一法兰实体的变体维度（连接尺寸不变）：RF/FF 全行收录（FF 参考突面尺寸），FM/M、T/G 及 RJ 等按 HG/T 20592 附录尺寸要素实际收录的行提供，选择该密封面时型号表达自动切换（如 SO 100-16 FM）。可选密封垫按密封面给出 HG/T 20592 配套垫片标准（HG/T 20606~20612）的代号，工程选型以设计文件为准。理论重量 W 优先取自 HG/T 20592 标准附表（kg），个别缺省按型式近似公式计算供参考。',
+  note: '标记规则：{type} {dn}-{pn} {密封面}；B 系列钢管须在 DN 后加 (B)，如 PL 100(B)-16 RF。法兰类型按 HG/T 20592 共 9 种（PL/SO/WN/IF/TH/SW/PJ-SE/PJ-PR/BL），当前已收录数据：PL（PN2.5~PN40）、SO（PN6~PN40）、WN（PN10~PN160）、BL（PN2.5~PN160）；IF/TH/SW/PJ-SE/PJ-PR 选择时提示「无对应标准数据」，待数据补充。密封面按 HG/T 20592 全 7 种：RF/FF/FM/M/T/G/RJ；密封面为同一法兰实体的变体维度（连接尺寸不变）：RF/FF 全行收录（FF 参考突面尺寸），FM/M、T/G 按附录尺寸要素收录，RJ 环连接面已收录 WN/BL 高压段（PN63/PN100/PN160，含环槽直径/节圆/深度/宽度/圆角），选择该密封面时型号表达与环槽尺寸自动切换（如 WN 100-63 RJ）。可选密封垫按密封面给出 HG/T 20592 配套垫片标准 HG/T 20606~20612 全 7 种的代号（非金属平垫/PTFE 包覆/柔性石墨复合/金属包覆/缠绕/齿形组合/金属环形垫），工程选型以设计文件为准。理论重量 W 优先取自 HG/T 20592 标准附表（kg），个别缺省按型式近似公式计算供参考。',
 };
 
 export const flangeCategory: SpecCategory = {
