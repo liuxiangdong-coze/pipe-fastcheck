@@ -81,10 +81,10 @@ export const FITTING_STANDARDS: StandardItem[] = [
   {
     id: 'sh3408',
     name: 'SH/T 3408',
-    full: 'SH/T 3408—2012 石油化工钢制对焊管件',
-    desc: '石油化工行业对焊管件（壁厚系列齐全）',
-    coverage: 'DN15 ~ DN600',
-    status: '数据整理中',
+    full: 'SH/T 3408—2022 石油化工钢制对焊管件',
+    desc: '石油化工行业对焊管件尺寸（弯头/三通/异径管/管帽/异径弯头/Y型三通）',
+    coverage: 'DN15 ~ DN3400',
+    status: '已收录',
   },
   {
     id: 'b169',

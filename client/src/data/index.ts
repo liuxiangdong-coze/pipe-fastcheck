@@ -1,6 +1,7 @@
 import rawDb from './fittings_db.json';
 import classFlange from './class_flange.json';
 import gbFlange from './gb_flange.json';
+import rawSh3408 from './sh3408.json';
 
 /**
  * 法兰条目（HG/T 20592 钢制管法兰 PN 系列）
@@ -246,3 +247,110 @@ export function odByDn(dn: number): number | null {
   const hit = db.pipe.find((p) => p.dn === dn);
   return hit ? hit.odA : null;
 }
+
+// ================= SH/T 3408—2022 管件尺寸 =================
+
+/** 45°/90° 弯头（表4.1.1） */
+export interface ShElbowItem {
+  dn: number;
+  d: number; // 端部外径 D
+  h45: number | null; // 45° 长半径 H
+  f90: number | null; // 90° 长半径 F
+  f90s: number | null; // 90° 短半径 F
+}
+
+/** 3D 弯头（表4.1.2） */
+export interface ShElbow3dItem {
+  dn: number;
+  d: number;
+  h45: number | null; // 45°3D H
+  f90: number | null; // 90°3D F
+}
+
+/** 180° 弯头（表4.1.3） */
+export interface ShElbow180Item {
+  dn: number;
+  d: number;
+  pl: number | null; // 长半径 P
+  ps: number | null; // 短半径 P
+  kl: number | null; // 长半径 K
+  ks: number | null; // 短半径 K
+}
+
+/** 异径管（表4.1.4） */
+export interface ShReducerItem {
+  dn: string; // 如 20x15
+  d1: number; // 大端外径
+  d2: number; // 小端外径
+  l: number | null; // 端面至端面 L
+}
+
+/** 等径三通/四通（表4.1.5） */
+export interface ShTeeItem {
+  dn: number;
+  d: number; // 端部外径 D1、D2
+  c: number | null; // 中心至端面 C
+  m: number | null; // 中心至端面 M
+}
+
+/** 异径三通/四通（表4.1.6） */
+export interface ShTeeReducingItem {
+  dn: string; // 如 20x20x15
+  d1: number;
+  d2: number;
+  c: number | null;
+  m: number | null;
+}
+
+/** 45°等径Y型三通（表4.1.7） */
+export interface ShTeeYItem {
+  dn: number;
+  d: number; // 端部外径 D1、D2
+  a: number | null; // 中心至端面 A
+  b: number | null; // B
+  c: number | null; // C
+}
+
+/** 45°异径Y型三通（表4.1.8） */
+export interface ShTeeYReducingItem {
+  dn: string; // 如 50x50x40
+  d1: number;
+  d2: number;
+  a: number | null;
+  b: number | null;
+  c: number | null;
+}
+
+/** 管帽（表4.1.9） */
+export interface ShCapItem {
+  dn: number;
+  d: number; // 端部外径 D
+  e: number | null; // 管帽高度 E
+  elimit: number | null; // 限制厚度
+  e1: number | null; // 大壁厚时高度 E1
+}
+
+/** 异径弯头（表4.1.10） */
+export interface ShElbowReducingItem {
+  dn: string; // 如 50x40
+  d1: number;
+  d2: number;
+  f: number | null; // 中心到端面 F
+}
+
+export interface Sh3408Data {
+  meta: { title: string; unit: string; coverage: string };
+  elbow: ShElbowItem[];
+  elbow3d: ShElbow3dItem[];
+  elbow180: ShElbow180Item[];
+  reducer: ShReducerItem[];
+  tee: ShTeeItem[];
+  teeReducing: ShTeeReducingItem[];
+  teeY: ShTeeYItem[];
+  teeYReducing: ShTeeYReducingItem[];
+  cap: ShCapItem[];
+  elbowReducing: ShElbowReducingItem[];
+}
+
+/** SH/T 3408—2022 管件尺寸数据库 */
+export const sh3408 = rawSh3408 as unknown as Sh3408Data;
