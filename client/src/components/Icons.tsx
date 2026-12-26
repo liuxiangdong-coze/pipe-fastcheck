@@ -94,3 +94,15 @@ export function IconGrade(props: IconProps) {
     </Svg>
   );
 }
+
+/** 行业标准：层叠文档样式 */
+export function IconIndustry(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M6 3h9l4 4v14H6z" />
+      <path d="M15 3v4h4" />
+      <path d="M9 11h7M9 15h7M9 19h5" />
+      <path d="M4.5 6v15h12" />
+    </Svg>
+  );
+}

@@ -6,11 +6,13 @@ import {
   IconElbow,
   IconFlange,
   IconGrade,
+  IconIndustry,
   IconPipe,
   IconReducer,
   IconTee,
 } from '@/components/Icons';
 import { db, fmt } from '@/data';
+import { INDUSTRIES } from '@/data/industryStandards';
 
 /** 首页底部「关于数据」折叠区：原样展示 meta.standards / meta.notes */
 function AboutSection() {
@@ -81,6 +83,14 @@ export default function Home() {
       { key: 'tee', name: '三通', standard: 'GB/T 12459 / GB/T 13401\n选择标准系列', count: teeCount, icon: <IconTee />, to: '/tee' },
       { key: 'reducer', name: '异径管', standard: 'GB/T 12459 / GB/T 13401\n选择标准系列', count: db.reducers.length, icon: <IconReducer />, to: '/reducer' },
       { key: 'grade', name: '钢号速查', standard: 'GB/T 5310—2023\n牌号 · 成分 · 力学性能', count: 25, icon: <IconGrade />, to: '/grade' },
+      {
+        key: 'industry',
+        name: '行业标准',
+        standard: '医疗 · 食品 · 锅炉 · 船 · 核电 …\n16 个行业标准速查',
+        count: INDUSTRIES.reduce((s, ind) => s + ind.data.groups.reduce((a, g) => a + g.items.length, 0), 0),
+        icon: <IconIndustry />,
+        to: '/industry',
+      },
     ];
   }, []);
 

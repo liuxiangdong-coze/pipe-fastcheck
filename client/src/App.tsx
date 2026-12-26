@@ -12,6 +12,8 @@ import Reducer from '@/pages/Reducer';
 import ReducerStd from '@/pages/ReducerStd';
 import Grade from '@/pages/Grade';
 import GradeStd from '@/pages/GradeStd';
+import Industry from '@/pages/Industry';
+import IndustryDetail from '@/pages/IndustryDetail';
 
 export default function App() {
   return (
@@ -30,6 +32,8 @@ export default function App() {
         <Route path="/tee/:std" element={<TeeStd />} />
         <Route path="/reducer" element={<Reducer />} />
         <Route path="/reducer/:std" element={<ReducerStd />} />
+        <Route path="/industry" element={<Industry />} />
+        <Route path="/industry/:id" element={<IndustryDetail />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </HashRouter>
